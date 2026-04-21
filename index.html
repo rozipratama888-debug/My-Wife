@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#1a1118;--bg2:#241a20;--fg:#f5ebe0;--fgm:#a89b91;--accent:#e07a5f;--glow:rgba(224,122,95,.3);--bme:#e07a5f;--bmet:#fff;--bthem:#2e2429;--bthemt:#f5ebe0;--card:#2a1f25;--brd:rgba(224,122,95,.15);--heart:#e07a5f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);height:100dvh;overflow:hidden;position:relative}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 80%,rgba(224,122,95,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(180,90,70,.06) 0%,transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(30,15,20,1) 0%,var(--bg) 100%)}
+.hearts-container{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.floating-heart{position:absolute;bottom:-30px;opacity:0;animation:floatUp linear infinite;color:var(--heart);font-size:14px}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0) scale(.5);opacity:0}10%{opacity:.15}90%{opacity:.08}100%{transform:translateY(-110vh) rotate(360deg) scale(1);opacity:0}}
+
+/* ===== LOCK SCREEN ===== */
+.lock-screen{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+.lock-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.lock-card{background:var(--bg2);border:1px solid var(--brd);border-radius:24px;padding:32px 26px 26px;width:330px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative;overflow:hidden;min-height:400px;display:flex;flex-direction:column}
+.lock-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(224,122,95,.04) 0%,transparent 60%);pointer-events:none}
+.lock-page{display:none;flex-direction:column;align-items:center;flex:1;justify-content:center;animation:lockFade .3s ease}
+.lock-page.active{display:flex}
+@keyframes lockFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.lock-icon{font-size:38px;color:var(--accent);margin-bottom:14px;filter:drop-shadow(0 0 18px var(--glow))}
+.lock-card h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--fg);margin-bottom:4px;position:relative}
+.lock-card .lock-sub{font-size:12px;color:var(--fgm);margin-bottom:22px;line-height:1.5;position:relative}
+.lock-input{width:100%;padding:12px 16px;background:var(--card);border:1.5px solid var(--brd);border-radius:14px;color:var(--fg);font-family:inherit;font-size:14px;outline:none;text-align:center;letter-spacing:1px;transition:border-color .2s}
+.lock-input:focus{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.lock-input::placeholder{color:var(--fgm);letter-spacing:0}
+.lock-btn{width:100%;padding:12px;border-radius:14px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px;transition:all .2s;box-shadow:0 4px 16px var(--glow);display:flex;align-items:center;justify-content:center;gap:8px}
+.lock-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--glow)}
+.lock-btn:active{transform:scale(.97)}
+.lock-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.lock-hint{font-size:11px;color:var(--fgm);min-height:18px;margin-top:12px;position:relative;transition:all .2s}
+.lock-hint.error{color:#e05555}
+.lock-back{position:absolute;top:12px;left:12px;background:none;border:none;color:var(--fgm);font-size:13px;cursor:pointer;padding:6px 10px;border-radius:8px;transition:all .15s;z-index:2;display:flex;align-items:center;gap:4px;font-family:inherit}
+.lock-back:hover{color:var(--accent);background:var(--card)}
+
+/* PIN dots & keypad */
+.pin-dots{display:flex;justify-content:center;gap:16px;margin-bottom:26px;position:relative}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--fgm);transition:all .2s cubic-bezier(.22,1,.36,1);background:transparent}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 12px var(--glow);transform:scale(1.15)}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;position:relative}
+.pin-key{height:54px;border-radius:14px;border:1px solid var(--brd);background:var(--card);color:var(--fg);font-family:inherit;font-size:21px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.pin-key:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.05)}
+.pin-key:active{transform:scale(.92)}
+.pin-key.empty{background:transparent;border-color:transparent;cursor:default;pointer-events:none}
+.pin-key.backspace{font-size:17px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s ease}
+
+/* Side selection */
+.side-options{display:flex;gap:12px;width:100%;margin-top:8px}
+.side-card{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 12px;border-radius:16px;border:2px solid var(--brd);background:var(--card);cursor:pointer;transition:all .25s;font-family:inherit;color:var(--fg)}
+.side-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.side-card:active{transform:scale(.96)}
+.side-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--brd);background:var(--bg)}
+.side-name{font-size:13px;font-weight:700;color:var(--fg);text-align:center}
+
+/* ===== APP ===== */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:520px;margin:0 auto}
+.chat-header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--bg2);border-bottom:1px solid var(--brd);backdrop-filter:blur(20px);flex-shrink:0}
+.header-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.header-avatar:hover{transform:scale(1.08);box-shadow:0 0 16px var(--glow)}
+.header-info{flex:1}
+.header-name{font-weight:700;font-size:15px;color:var(--fg)}
+.header-status{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:5px}
+.header-status .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.header-actions{display:flex;gap:8px}
+.header-btn{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--brd);color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14px}
+.header-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.05)}
+
+.switch-bar{display:flex;gap:6px;padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--brd);flex-shrink:0}
+.switch-btn{flex:1;padding:7px 0;border-radius:20px;border:1.5px solid var(--brd);background:transparent;color:var(--fgm);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:center;gap:6px}
+.switch-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 12px var(--glow)}
+.switch-btn:not(.active):hover{border-color:var(--accent);color:var(--accent)}
+.switch-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover}
+
+.chat-area{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.chat-area::-webkit-scrollbar{width:4px}
+.chat-area::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+.date-sep{text-align:center;margin:12px 0 8px;font-size:11px;color:var(--fgm);position:relative}
+.date-sep span{background:var(--bg);padding:0 12px;position:relative;z-index:1}
+.date-sep::before{content:'';position:absolute;left:10%;right:10%;top:50%;height:1px;background:var(--brd)}
+
+.msg-row{display:flex;gap:8px;max-width:85%;animation:msgIn .35s cubic-bezier(.22,1,.36,1)}
+.msg-row.me{align-self:flex-end;flex-direction:row-reverse}
+.msg-row.them{align-self:flex-start}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;margin-top:auto;border:1.5px solid var(--brd)}
+.msg-content{display:flex;flex-direction:column;gap:2px}
+.msg-sender-name{font-size:11px;font-weight:700;letter-spacing:.3px;padding:0 4px;line-height:1.3}
+.msg-row.me .msg-sender-name{text-align:right;color:var(--bme)}
+.msg-row.them .msg-sender-name{text-align:left;color:var(--accent)}
+.msg-bubble{padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;word-break:break-word;position:relative;transition:transform .15s}
+.msg-bubble:hover{transform:scale(1.012)}
+.msg-row.me .msg-bubble{background:var(--bme);color:var(--bmet);border-bottom-right-radius:6px}
+.msg-row.them .msg-bubble{background:var(--bthem);color:var(--bthemt);border-bottom-left-radius:6px;border:1px solid var(--brd)}
+.msg-time{font-size:10px;color:var(--fgm);padding:0 4px}
+.msg-row.me .msg-time{text-align:right}
+.msg-row.them .msg-time{text-align:left}
+.msg-row.me .msg-time .read{color:var(--accent)}
+.msg-bubble img.chat-img{max-width:220px;border-radius:12px;margin-top:4px;cursor:pointer;transition:transform .2s;display:block}
+.msg-bubble img.chat-img:hover{transform:scale(1.03)}
+.gif-wrapper{position:relative;display:inline-block;margin-top:4px}
+.gif-badge{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.8px}
+.gif-wrapper img.chat-img{margin-top:0}
+.secured-link{color:var(--fgm);opacity:.8;font-size:12px;word-break:break-all;display:inline-flex;align-items:center;gap:4px;margin-top:2px}
+.secured-link i{font-size:9px;color:var(--accent);flex-shrink:0}
+
+.typing-indicator{display:none;align-self:flex-start;padding:12px 18px;background:var(--bthem);border:1px solid var(--brd);border-radius:18px;border-bottom-left-radius:6px;gap:5px;align-items:center;animation:msgIn .3s ease}
+.typing-indicator.show{display:flex}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--fgm);animation:typingBounce 1.4s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+.input-area{padding:10px 14px 14px;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0;position:relative}
+.input-row{display:flex;align-items:flex-end;gap:8px}
+.input-extras{display:flex;gap:2px;flex-shrink:0;padding-bottom:4px}
+.extra-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:none;color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+.extra-btn:hover{color:var(--accent);transform:scale(1.1)}
+.extra-btn.active-toggle{color:var(--accent)}
+.input-wrapper{flex:1;position:relative;background:var(--card);border:1px solid var(--brd);border-radius:24px;transition:border-color .2s,box-shadow .2s}
+.input-wrapper:focus-within{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+#msgInput{width:100%;padding:10px 16px;background:transparent;border:none;outline:none;color:var(--fg);font-family:inherit;font-size:14px;resize:none;max-height:100px;line-height:1.4}
+#msgInput::placeholder{color:var(--fgm)}
+.send-btn{width:42px;height:42px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s;box-shadow:0 4px 16px var(--glow)}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 6px 24px var(--glow)}
+.send-btn:active{transform:scale(.95)}
+
+.emoji-picker,.gif-picker{display:none;position:absolute;bottom:60px;left:10px;background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:20;animation:popIn .25s cubic-bezier(.22,1,.36,1)}
+.emoji-picker.show{display:block;width:280px;max-height:220px;overflow-y:auto;padding:10px}
+.gif-picker.show{display:flex;flex-direction:column;right:10px;max-height:340px}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.emoji-item{width:34px;height:34px;border-radius:8px;border:none;background:transparent;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.emoji-item:hover{background:var(--brd);transform:scale(1.15)}
+.gif-picker-header{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.gif-picker-header input{flex:1;padding:8px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:10px;color:var(--fg);font-family:inherit;font-size:13px;outline:none}
+.gif-picker-header input:focus{border-color:var(--accent)}
+.gif-picker-header input::placeholder{color:var(--fgm)}
+.gif-close-btn{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--brd);color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.gif-close-btn:hover{color:var(--accent);border-color:var(--accent)}
+.gif-categories{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-bottom:1px solid var(--brd);flex-shrink:0}
+.gif-categories::-webkit-scrollbar{height:0}
+.gif-cat{padding:5px 12px;border-radius:20px;border:1px solid var(--brd);background:transparent;color:var(--fgm);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
+.gif-cat.active,.gif-cat:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gif-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px}
+.gif-grid::-webkit-scrollbar{width:4px}
+.gif-grid::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+.gif-item{aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s;background:var(--bg2)}
+.gif-item:hover{transform:scale(1.06)}
+.gif-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gif-status{display:flex;align-items:center;justify-content:center;padding:30px;color:var(--fgm);font-size:12px;grid-column:1/-1;gap:8px;flex-direction:column}
+.gif-status i{font-size:20px;opacity:.4}
+.gif-upload-row{padding:8px 10px;border-top:1px solid var(--brd);flex-shrink:0}
+.gif-upload-row button{width:100%;padding:8px;border-radius:10px;border:1px dashed var(--brd);background:transparent;color:var(--fgm);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.gif-upload-row button:hover{border-color:var(--accent);color:var(--accent)}
+
+.modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--brd);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;animation:popIn .3s cubic-bezier(.22,1,.36,1);box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:85vh;overflow-y:auto}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+.modal h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:20px;color:var(--fg)}
+.modal-field{margin-bottom:16px}
+.modal-field label{display:block;font-size:11px;font-weight:600;color:var(--fgm);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.modal-field input[type="text"]{width:100%;padding:10px 14px;background:var(--card);border:1px solid var(--brd);border-radius:12px;color:var(--fg);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+.modal-field input[type="text"]:focus{border-color:var(--accent)}
+.avatar-upload{display:flex;align-items:center;gap:14px}
+.avatar-preview{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--card)}
+.upload-label{padding:8px 16px;border-radius:12px;background:var(--card);border:1px dashed var(--brd);color:var(--fgm);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.upload-label:hover{border-color:var(--accent);color:var(--accent)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-swatch{width:32px;height:32px;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all .2s}
+.color-swatch:hover{transform:scale(1.1)}
+.color-swatch.selected{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.3)}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-btn{flex:1;padding:11px 0;border-radius:14px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.modal-btn.primary{background:var(--accent);color:#fff;box-shadow:0 4px 16px var(--glow)}
+.modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--glow)}
+.modal-btn.secondary{background:var(--card);color:var(--fgm);border:1px solid var(--brd)}
+.modal-btn.secondary:hover{border-color:var(--fgm);color:var(--fg)}
+.pin-change-btn{width:100%;padding:10px;border-radius:12px;border:1px solid var(--brd);background:var(--card);color:var(--fgm);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.pin-change-btn:hover{border-color:var(--accent);color:var(--accent)}
+.room-id-display{padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--brd);font-size:12px;color:var(--fgm);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.room-id-display span{font-weight:700;color:var(--fg);letter-spacing:.5px}
+.room-id-display button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px;transition:all .15s}
+.room-id-display button:hover{background:var(--brd)}
+
+.img-preview-overlay{display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.92);align-items:center;justify-content:center;cursor:pointer;padding:20px}
+.img-preview-overlay.show{display:flex}
+.img-preview-overlay img{max-width:95%;max-height:90vh;border-radius:12px;object-fit:contain;animation:popIn .3s ease}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--card);border:1px solid var(--brd);padding:10px 20px;border-radius:14px;font-size:13px;font-weight:600;color:var(--fg);z-index:600;transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.ctx-menu{display:none;position:fixed;z-index:90;background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:140px;animation:popIn .15s ease}
+.ctx-menu.show{display:block}
+.ctx-item{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--fgm);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;border:none;background:none;width:100%;font-family:inherit}
+.ctx-item:hover{background:var(--brd);color:var(--fg)}
+.ctx-item.danger:hover{background:rgba(220,60,60,.15);color:#e05555}
+
+.panic-btn{position:fixed;bottom:24px;right:24px;z-index:300;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.08);background:rgba(20,20,20,.85);backdrop-filter:blur(12px);color:rgba(255,255,255,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .35s cubic-bezier(.22,1,.36,1);box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.panic-btn:hover{transform:scale(1.1);color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.15)}
+.panic-btn:active{transform:scale(.92)}
+.panic-btn.stealth-on{background:rgba(8,8,8,.9);border-color:rgba(255,255,255,.04);color:rgba(255,255,255,.07);box-shadow:none;animation:stealthPulse 3s ease-in-out infinite}
+.panic-btn.stealth-on:hover{color:rgba(255,255,255,.12);transform:scale(1.05)}
+@keyframes stealthPulse{0%,100%{color:rgba(255,255,255,.07)}50%{color:rgba(255,255,255,.12)}}
+.stealth-overlay{position:fixed;inset:0;z-index:250;background:#000;display:none;cursor:default;user-select:none;-webkit-user-select:none}
+.stealth-overlay.active{display:block;animation:stealthIn .3s ease}
+@keyframes stealthIn{from{opacity:0}to{opacity:1}}
+.spinner{width:20px;height:20px;border:2px solid var(--brd);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:520px){.app{max-width:100%}.msg-row{max-width:90%}.panic-btn{bottom:18px;right:14px;width:46px;height:46px;font-size:18px}.gif-picker{left:6px;right:6px}.lock-card{width:300px;padding:28px 20px 20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="hearts-container" id="heartsContainer"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ===== LOCK SCREEN ===== -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-card">
+    <!-- Halaman 1: Room ID -->
+    <div class="lock-page active" id="pageRoom">
+      <div class="lock-icon"><i class="fa-solid fa-door-open"></i></div>
+      <h2>Our Chat</h2>
+      <p class="lock-sub">Masukkan Room ID yang sudah disepakati bersama</p>
+      <input class="lock-input" id="roomIdInput" type="text" placeholder="Contoh: andi-budi-123" autocomplete="off" spellcheck="false">
+      <button class="lock-btn" id="btnJoinRoom"><i class="fa-solid fa-arrow-right"></i> Masuk</button>
+      <p class="lock-hint" id="roomHint"></p>
+    </div>
+
+    <!-- Halaman 2: PIN -->
+    <div class="lock-page" id="pagePin">
+      <button class="lock-back" id="pinBack"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+      <div class="lock-icon"><i class="fa-solid fa-lock"></i></div>
+      <h2 id="pinTitle">Kode Akses</h2>
+      <p class="lock-sub" id="pinSubtitle">Buat 4 digit kode</p>
+      <div class="pin-dots" id="pinDots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+      <div class="pin-keypad" id="pinKeypad"></div>
+      <p class="lock-hint" id="pinHint"></p>
+    </div>
+
+    <!-- Halaman 3: Pilih Sisi -->
+    <div class="lock-page" id="pageSide">
+      <div class="lock-icon"><i class="fa-solid fa-user-group"></i></div>
+      <h2>Pilih Profil Kamu</h2>
+      <p class="lock-sub">Kamu yang mana? Pilih sekali saja, nanti diingat.</p>
+      <div class="side-options">
+        <button class="side-card" id="sideA">
+          <img class="side-avatar" id="sideAvA" src="" alt="A">
+          <span class="side-name" id="sideNameA">Profil A</span>
+        </button>
+        <button class="side-card" id="sideB">
+          <img class="side-avatar" id="sideAvB" src="" alt="B">
+          <span class="side-name" id="sideNameB">Profil B</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu" id="ctxMenu">
+  <button class="ctx-item" id="ctxCopy"><i class="fa-regular fa-copy"></i> Salin</button>
+  <button class="ctx-item danger" id="ctxDelete"><i class="fa-regular fa-trash-can"></i> Hapus</button>
+</div>
+<div class="img-preview-overlay" id="imgPreview"><img src="" alt="Preview" id="imgPreviewSrc"></div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>Pengaturan Profil</h3>
+    <div class="modal-field">
+      <label>Nama Kamu</label>
+      <div class="avatar-upload">
+        <img class="avatar-preview" id="prevMe" src="" alt="Me">
+        <label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileMe"></label>
+      </div>
+      <input type="text" id="nameMe" placeholder="Nama kamu..." style="margin-top:10px">
+    </div>
+    <div class="modal-field">
+      <label>Nama Pacar</label>
+      <div class="avatar-upload">
+        <img class="avatar-preview" id="prevThem" src="" alt="Them">
+        <label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileThem"></label>
+      </div>
+      <input type="text" id="nameThem" placeholder="Nama pacar..." style="margin-top:10px">
+    </div>
+    <div class="modal-field">
+      <label>Warna Chat Kamu</label>
+      <div class="color-row" id="colorMeRow"></div>
+    </div>
+    <div class="modal-field">
+      <label>Warna Chat Pacar</label>
+      <div class="color-row" id="colorThemRow"></div>
+    </div>
+    <div class="modal-field">
+      <label>Room ID</label>
+      <div class="room-id-display"><span id="roomIdDisplay">-</span><button id="btnCopyRoom" title="Salin"><i class="fa-regular fa-copy"></i></button></div>
+    </div>
+    <div class="modal-field">
+      <label>Keamanan</label>
+      <button class="pin-change-btn" id="btnChangePin"><i class="fa-solid fa-key"></i> Ubah Kode Akses</button>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="btnClearChat">Hapus Semua Chat</button>
+      <button class="modal-btn primary" id="btnSaveSettings">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stealth -->
+<div class="stealth-overlay" id="stealthOverlay"></div>
+<button class="panic-btn" id="panicBtn" title="Cari Aman" aria-label="Sembunyikan chat"><i class="fa-solid fa-eye-slash" id="panicIcon"></i></button>
+
+<!-- ===== APP ===== -->
+<div class="app" id="appContainer" style="display:none">
+  <header class="chat-header">
+    <img class="header-avatar" id="headerAvatar" src="" alt="Avatar" title="Pengaturan">
+    <div class="header-info">
+      <div class="header-name" id="headerName">Pacar</div>
+      <div class="header-status"><span class="dot"></span> Online</div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </header>
+  <div class="switch-bar">
+    <button class="switch-btn active" id="switchMe" aria-label="Chat sebagai kamu"><img class="switch-avatar" id="switchAvMe" src="" alt=""><span id="switchNameMe">Kamu</span></button>
+    <button class="switch-btn" id="switchThem" aria-label="Chat sebagai pacar"><img class="switch-avatar" id="switchAvThem" src="" alt=""><span id="switchNameThem">Pacar</span></button>
+  </div>
+  <main class="chat-area" id="chatArea"><div class="date-sep"><span>Hari Ini</span></div></main>
+  <div class="typing-indicator" id="typingIndicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+  <div class="input-area">
+    <div class="emoji-picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
+    <div class="gif-picker" id="gifPicker">
+      <div class="gif-picker-header"><input type="text" id="gifSearch" placeholder="Cari GIF..."><button class="gif-close-btn" id="gifCloseBtn" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="gif-categories" id="gifCategories"></div>
+      <div class="gif-grid" id="gifGrid"></div>
+      <div class="gif-upload-row"><button id="gifUploadBtn"><i class="fa-solid fa-upload"></i> Upload GIF dari Perangkat</button><input type="file" accept="image/gif" hidden id="gifFileInput"></div>
+    </div>
+    <div class="input-row">
+      <div class="input-extras">
+        <button class="extra-btn" id="btnEmoji" title="Emoji" aria-label="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+        <button class="extra-btn" id="btnGif" title="GIF" aria-label="GIF"><i class="fa-solid fa-film"></i></button>
+        <button class="extra-btn" id="btnImage" title="Kirim Gambar" aria-label="Kirim gambar"><i class="fa-regular fa-image"></i></button>
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="fileChatImg">
+      </div>
+      <div class="input-wrapper"><textarea id="msgInput" rows="1" placeholder="Ketik pesan..." aria-label="Tulis pesan"></textarea></div>
+      <button class="send-btn" id="btnSend" title="Kirim" aria-label="Kirim pesan"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FIREBASE SDK ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* =============================================================
+   KONFIGURASI FIREBASE — GANTI DENGAN MILIK KAMU
+   Ambil dari: Firebase Console → Project Settings → General
+   → bagian "Firebase SDK snippet" → "Config"
+============================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDUz5JUyhW5CX38mleMv__POsSD5oOLnmg",
+  authDomain: "tabungan-saya.firebaseapp.com",
+  databaseURL: "https://tabungan-saya-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "tabungan-saya",
+  storageBucket: "tabungan-saya.firebasestorage.app",
+  messagingSenderId: "227780626177",
+  appId: "1:227780626177:web:6096e54cdfbcdf88b73d00",
+  measurementId: "G-18GQVQDEXY"
+};
+
+/* =============================================================
+   INISIALISASI FIREBASE
+============================================================= */
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* =============================================================
+   KONSTANTA
+============================================================= */
+const COLORS = ['#e07a5f','#d4a373','#e76f51','#f4845f','#bc6c25','#c9ada7','#e5989b','#b5838d','#6d6875','#52796f','#355070','#9b2226','#ca6702','#ee9b00','#3a86a7','#2a9d8f'];
+const EMOJIS = ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💝','💖','💗','💕','💞','💓','💘','😘','🥰','😍','🤩','😏','🥺','😢','😭','😤','🙄','💀','👻','🫶','👍','👎','👋','🤗','🫂','💋','🌹','🌷','🌸','💐','🍀','⭐','🌙','☀️','🌈','🎂','🍰','🍕','🍜','🧋','☕','🎵','🎶','💤','🎉','🎊','🎁','🥳','🙈','🙉','🙊','🐱','🐶','🦋','✨','🔥','💯','❗','❓','♨️','💫','😌','🫰','🤞','🤙','👌','✌️'];
+const GIF_CATS = [{l:'Love',q:'love couple'},{l:'Peluk',q:'hug anime'},{l:'Cium',q:'kiss cute'},{l:'Sedih',q:'sad crying'},{l:'Senang',q:'happy excited'},{l:'Marah',q:'angry anime'},{l:'Lucu',q:'cute funny animals'},{l:'Kangen',q:'miss you love'},{l:'Selamat',q:'congratulations'},{l:'Tidur',q:'sleeping goodnight'}];
+const $ = id => document.getElementById(id);
+
+/* =============================================================
+   STATE
+============================================================= */
+let roomId = '';
+let mySide = ''; // 'A' atau 'B'
+let roomRef = null;
+let pinMode = ''; // create, verify, change-old, change-new, change-confirm
+let pinInput = '';
+let pinTemp = '';
+let pinWrongCount = 0;
+let isStealth = false;
+let ctxTarget = null;
+let gifLoading = false;
+let gifCurrentQuery = 'love couple';
+let gifSearchTimer = null;
+let renderedKeys = new Set();
+let listenersAttached = false;
+
+// Data profil dari Firebase
+let profileA = { name:'Kamu', avatar:'', color:'#e07a5f' };
+let profileB = { name:'Pacar', avatar:'', color:'#52796f' };
+let messages = [];
+let currentSendSide = 'A'; // sisi yang aktif di switch
+
+/* =============================================================
+   UTILITAS
+============================================================= */
+function genAvatar(color, name) {
+  const c = document.createElement('canvas'); c.width=80; c.height=80;
+  const x = c.getContext('2d');
+  x.fillStyle = color; x.beginPath(); x.arc(40,40,40,0,Math.PI*2); x.fill();
+  x.fillStyle='#fff'; x.font='bold 32px Quicksand,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText((name||'?')[0].toUpperCase(),40,42);
+  return c.toDataURL();
+}
+function avA() { return profileA.avatar || genAvatar(profileA.color, profileA.name); }
+function avB() { return profileB.avatar || genAvatar(profileB.color, profileB.name); }
+function myProfile() { return mySide==='A'?profileA:profileB; }
+function themProfile() { return mySide==='A'?profileB:profileA; }
+function sideFrom(s) { return s===mySide?'me':'them'; }
+
+function secureText(t) {
+  let s = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  s = s.replace(/(https?:\/\/[^\s<]+)/g,'<span class="secured-link"><i class="fa-solid fa-lock"></i> $1</span>');
+  return s;
+}
+
+async function hashPin(pin) {
+  try { const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin+'_ocv3')); return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  catch(e) { let h=0; for(let i=0;i<pin.length;i++){h=((h<<5)-h)+pin.charCodeAt(i);h=h&h;} return Math.abs(h).toString(16).padStart(8,'0'); }
+}
+
+function compressImage(dataUrl, maxW, q) {
+  return new Promise((res,rej)=>{
+    const img=new Image(); img.onload=()=>{
+      const c=document.createElement('canvas'); let w=img.width,h=img.height;
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      res(c.toDataURL('image/jpeg',q));
+    }; img.onerror=rej; img.src=dataUrl;
+  });
+}
+
+function showToast(t) { const el=$('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+function getTime() { const n=new Date(); return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0'); }
+
+/* =============================================================
+   LOCK SCREEN — HALAMAN ROOM ID
+============================================================= */
+function showPage(name) {
+  ['pageRoom','pagePin','pageSide'].forEach(id=>{
+    $(id).classList.toggle('active', id==='page'+name);
+  });
+}
+
+// Auto-fill Room ID jika pernah masuk
+const savedRoom = localStorage.getItem('oc_room');
+if (savedRoom) $('roomIdInput').value = savedRoom;
+
+ $('btnJoinRoom').addEventListener('click', joinRoom);
+ $('roomIdInput').addEventListener('keydown', e=>{ if(e.key==='Enter') joinRoom(); });
+
+async function joinRoom() {
+  const rid = $('roomIdInput').value.trim().replace(/\s/g,'-').replace(/[^a-zA-Z0-9\-_]/g,'').toLowerCase();
+  if (rid.length < 2) { $('roomHint').textContent='Room ID minimal 2 karakter'; $('roomHint').className='lock-hint error'; return; }
+
+  $('roomHint').textContent='';
+  $('btnJoinRoom').disabled = true;
+  $('btnJoinRoom').innerHTML = '<div class="spinner"></div> Memeriksa...';
+
+  try {
+    roomId = rid;
+    roomRef = db.ref('rooms/' + roomId);
+    const snap = await roomRef.once('value');
+
+    $('btnJoinRoom').disabled = false;
+    $('btnJoinRoom').innerHTML = '<i class="fa-solid fa-arrow-right"></i> Masuk';
+
+    if (snap.exists()) {
+      // Room sudah ada → verifikasi PIN
+      pinMode = 'verify';
+      pinWrongCount = 0;
+      buildPinKeypad();
+      updatePinUI();
+      showPage('Pin');
+    } else {
+      // Room baru → buat PIN
+      pinMode = 'create';
+      buildPinKeypad();
+      updatePinUI();
+      showPage('Pin');
+    }
+  } catch(e) {
+    $('btnJoinRoom').disabled = false;
+    $('btnJoinRoom').innerHTML = '<i class="fa-solid fa-arrow-right"></i> Masuk';
+    $('roomHint').textContent = 'Gagal terhubung. Cek koneksi internet.';
+    $('roomHint').className = 'lock-hint error';
+  }
+}
+
+/* =============================================================
+   LOCK SCREEN — HALAMAN PIN
+============================================================= */
+function buildPinKeypad() {
+  const kp=$('pinKeypad'); kp.innerHTML='';
+  [1,2,3,4,5,6,7,8,9,'',0,'back'].forEach(k=>{
+    const b=document.createElement('button');
+    b.className='pin-key'+(k===''?' empty':'')+(k==='back'?' backspace':'');
+    if(k==='back') b.innerHTML='<i class="fa-solid fa-delete-left"></i>';
+    else if(k!=='') b.textContent=k;
+    if(k!=='') b.addEventListener('click',()=>handlePinKey(k));
+    kp.appendChild(b);
+  });
+}
+
+function updatePinDots() {
+  const cur = (pinMode==='create-step2'||pinMode==='change-confirm') ? pinTemp : pinInput;
+  document.querySelectorAll('.pin-dot').forEach((d,i)=> d.classList.toggle('filled',i<cur.length));
+}
+
+function updatePinUI() {
+  pinInput=''; pinTemp=''; updatePinDots();
+  const h=$('pinHint'); h.textContent=''; h.className='lock-hint';
+  const dots=$('pinDots');
+  switch(pinMode){
+    case 'create':
+      $('pinTitle').textContent='Buat Kode Akses';
+      $('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat';
+      $('pinBack').style.display='none'; break;
+    case 'create-step2':
+      $('pinSubtitle').textContent='Ulangi kode untuk konfirmasi';
+      $('pinBack').style.display='none'; break;
+    case 'verify':
+      $('pinTitle').textContent='Kode Akses';
+      $('pinSubtitle').textContent='Masukkan kode akses';
+      $('pinBack').style.display='block'; break;
+    case 'change-old':
+      $('pinTitle').textContent='Ubah Kode Akses';
+      $('pinSubtitle').textContent='Masukkan kode lama';
+      $('pinBack').style.display='block'; break;
+    case 'change-new':
+      $('pinSubtitle').textContent='Masukkan kode baru (4 digit)';
+      $('pinBack').style.display='block'; break;
+    case 'change-confirm':
+      $('pinSubtitle').textContent='Konfirmasi kode baru';
+      $('pinBack').style.display='block'; break;
+  }
+}
+
+async function handlePinKey(key) {
+  const isConfirm = pinMode==='create-step2'||pinMode==='change-confirm';
+  const h=$('pinHint'), dots=$('pinDots');
+  if(key==='back'){
+    if(isConfirm) pinTemp=pinTemp.slice(0,-1); else pinInput=pinInput.slice(0,-1);
+    updatePinDots(); return;
+  }
+  if(isConfirm){ if(pinTemp.length>=4)return; pinTemp+=key; }
+  else { if(pinInput.length>=4)return; pinInput+=key; }
+  updatePinDots();
+  const cur=isConfirm?pinTemp:pinInput;
+  if(cur.length!==4) return;
+  await new Promise(r=>setTimeout(r,150));
+
+  if(pinMode==='create'){
+    pinMode='create-step2'; pinTemp=''; $('pinSubtitle').textContent='Ulangi kode untuk konfirmasi'; updatePinDots();
+  } else if(pinMode==='create-step2'){
+    if(pinInput===pinTemp){
+      // Buat room di Firebase
+      const hash=await hashPin(pinInput);
+      try {
+        await roomRef.set({
+          pin: hash,
+          profileA: { name:'Kamu', avatar:'', color:'#e07a5f' },
+          profileB: { name:'Pacar', avatar:'', color:'#52796f' }
+        });
+        localStorage.setItem('oc_room', roomId);
+        goToSideSelection();
+      } catch(e) { h.textContent='Gagal membuat room. Cek koneksi.'; h.className='lock-hint error'; }
+    } else {
+      h.textContent='Kode tidak cocok, ulangi dari awal'; h.className='lock-hint error';
+      dots.classList.add('shake'); setTimeout(()=>dots.classList.remove('shake'),400);
+      pinMode='create'; pinInput=''; pinTemp='';
+      $('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat'; updatePinDots();
+    }
+  } else if(pinMode==='verify'){
+    const hash=await hashPin(pinInput);
+    const snap=await roomRef.child('pin').once('value');
+    if(hash===snap.val()){
+      localStorage.setItem('oc_room', roomId);
+      const savedSide=localStorage.getItem('oc_side_'+roomId);
+      if(savedSide){ mySide=savedSide; attachListeners(); unlockApp(); }
+      else goToSideSelection();
+    } else {
+      pinWrongCount++;
+      if(pinWrongCount>=5) h.innerHTML='<span style="color:var(--accent);cursor:pointer;text-decoration:underline" id="resetLink">Reset room ini?</span>';
+      else { h.textContent='Kode salah ('+pinWrongCount+'/5)'; h.className='lock-hint error'; }
+      dots.classList.add('shake'); setTimeout(()=>dots.classList.remove('shake'),400);
+      pinInput=''; updatePinDots();
+      const rl=document.getElementById('resetLink');
+      if(rl) rl.addEventListener('click',async()=>{
+        if(confirm('Hapus seluruh data room ini?')){ await roomRef.remove(); localStorage.removeItem('oc_room'); localStorage.removeItem('oc_side_'+roomId); location.reload(); }
+      });
+    }
+  } else if(pinMode==='change-old'){
+    const hash=await hashPin(pinInput);
+    const snap=await roomRef.child('pin').once('value');
+    if(hash===snap.val()){ pinMode='change-new'; pinInput=''; $('pinSubtitle').textContent='Masukkan kode baru (4 digit)'; updatePinDots(); }
+    else { h.textContent='Kode lama salah'; h.className='lock-hint error'; dots.classList.add('shake'); setTimeout(()=>dots.classList.remove('shake'),400); pinInput=''; updatePinDots(); }
+  } else if(pinMode==='change-new'){
+    pinMode='change-confirm'; pinTemp=''; $('pinSubtitle').textContent='Konfirmasi kode baru'; updatePinDots();
+  } else if(pinMode==='change-confirm'){
+    if(pinInput===pinTemp){
+      const hash=await hashPin(pinInput); await roomRef.child('pin').set(hash);
+      showToast('Kode akses berhasil diubah'); unlockApp();
+    } else {
+      h.textContent='Kode tidak cocok, ulangi'; h.className='lock-hint error';
+      dots.classList.add('shake'); setTimeout(()=>dots.classList.remove('shake'),400);
+      pinMode='change-new'; pinInput=''; pinTemp=''; $('pinSubtitle').textContent='Masukkan kode baru (4 digit)'; updatePinDots();
+    }
+  }
+}
+
+ $('pinBack').addEventListener('click',()=>{
+  if(pinMode==='verify'||pinMode==='create'){ showPage('Room'); }
+  else if(pinMode==='change-old') unlockApp();
+  else if(pinMode==='change-new'){ pinMode='change-old'; updatePinUI(); }
+  else if(pinMode==='change-confirm'){ pinMode='change-new'; updatePinUI(); }
+});
+
+document.addEventListener('keydown',e=>{
+  if(!$('lockScreen').classList.contains('hidden')){ if(e.key>='0'&&e.key<='9')handlePinKey(e.key); else if(e.key==='Backspace')handlePinKey('back'); }
+});
+
+/* =============================================================
+   LOCK SCREEN — PILIH SISI
+============================================================= */
+function goToSideSelection() {
+  // Muat profil dari Firebase untuk ditampilkan
+  roomRef.child('profileA').once('value',s=>{ if(s.exists()) Object.assign(profileA,s.val()); });
+  roomRef.child('profileB').once('value',s=>{ if(s.exists()) Object.assign(profileB,s.val()); });
+  // Tampilkan
+  setTimeout(()=>{
+    $('sideAvA').src=avA(); $('sideNameA').textContent=profileA.name;
+    $('sideAvB').src=avB(); $('sideNameB').textContent=profileB.name;
+    showPage('Side');
+  }, 100);
+}
+
+ $('sideA').addEventListener('click',()=> selectSide('A'));
+ $('sideB').addEventListener('click',()=> selectSide('B'));
+
+function selectSide(side) {
+  mySide = side;
+  localStorage.setItem('oc_side_'+roomId, side);
+  attachListeners();
+  unlockApp();
+}
+
+/* =============================================================
+   FIREBASE LISTENERS (real-time sync)
+============================================================= */
+function attachListeners() {
+  if (listenersAttached) return;
+  listenersAttached = true;
+
+  // Listener profil A
+  roomRef.child('profileA').on('value', snap => {
+    if (snap.exists()) { Object.assign(profileA, snap.val()); updateUI(); }
+  });
+  // Listener profil B
+  roomRef.child('profileB').on('value', snap => {
+    if (snap.exists()) { Object.assign(profileB, snap.val()); updateUI(); }
+  });
+  // Listener pesan (child_added untuk efisiensi)
+  roomRef.child('messages').orderByKey().on('child_added', snap => {
+    const key = snap.key;
+    if (renderedKeys.has(key)) return;
+    renderedKeys.add(key);
+    const msg = snap.val();
+    msg._id = key;
+    messages.push(msg);
+    appendSingleMessage(msg, messages.length - 1);
+    scrollBottom();
+  });
+  // Listener pesan dihapus
+  roomRef.child('messages').on('child_removed', snap => {
+    renderedKeys.delete(snap.key);
+    messages = messages.filter(m => m._id !== snap.key);
+    renderAllMessages();
+  });
+}
+
+/* =============================================================
+   UNLOCK APP
+============================================================= */
+function unlockApp() {
+  $('lockScreen').classList.add('hidden');
+  $('appContainer').style.display = 'flex';
+  document.title = 'Our Chat';
+  currentSendSide = mySide;
+  updateUI();
+  renderAllMessages();
+}
+
+/* =============================================================
+   UI UPDATE
+============================================================= */
+function updateUI() {
+  const me = myProfile(), them = themProfile();
+  $('headerAvatar').src = avB();
+  $('headerName').textContent = them.name;
+  $('switchAvMe').src = avA(); $('switchAvThem').src = avB();
+  $('switchNameMe').textContent = me.name; $('switchNameThem').textContent = them.name;
+  $('switchMe').classList.toggle('active', currentSendSide===mySide);
+  $('switchThem').classList.toggle('active', currentSendSide!==mySide);
+  $('msgInput').placeholder = 'Ketik sebagai '+(currentSendSide===mySide?me.name:them.name)+'...';
+  document.documentElement.style.setProperty('--bme', me.color);
+  $('prevMe').src = avA(); $('prevThem').src = avB();
+  $('nameMe').value = me.name; $('nameThem').value = them.name;
+  $('roomIdDisplay').textContent = roomId;
+  buildColorSwatches();
+}
+
+/* =============================================================
+   RENDER PESAN
+============================================================= */
+function renderAllMessages() {
+  const area=$('chatArea');
+  area.querySelectorAll('.msg-row').forEach(el=>el.remove());
+  // Tambahkan date separator
+  const sep=document.createElement('div'); sep.className='date-sep'; sep.innerHTML='<span>Hari Ini</span>'; area.appendChild(sep);
+  messages.forEach((msg,i)=> appendSingleMessage(msg,i));
+  scrollBottom();
+}
+
+function appendSingleMessage(msg, idx) {
+  const area=$('chatArea');
+  const from = sideFrom(msg.side);
+  const row=document.createElement('div');
+  row.className='msg-row '+(from==='me'?'me':'them');
+  row.dataset.idx=idx; row.dataset.key=msg._id;
+
+  const avatar=document.createElement('img');
+  avatar.className='msg-avatar';
+  avatar.src = msg.side==='A' ? avA() : avB();
+
+  const content=document.createElement('div');
+  content.className='msg-content';
+
+  const senderName=document.createElement('div');
+  senderName.className='msg-sender-name';
+  senderName.textContent = msg.side==='A' ? profileA.name : profileB.name;
+  content.appendChild(senderName);
+
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+
+  if(msg.image){
+    if(msg.isGif){
+      const wrap=document.createElement('div'); wrap.className='gif-wrapper';
+      const img=document.createElement('img'); img.className='chat-img'; img.src=msg.image; img.alt='GIF';
+      img.addEventListener('click',()=>{ $('imgPreviewSrc').src=msg.image; $('imgPreview').classList.add('show'); });
+      const badge=document.createElement('span'); badge.className='gif-badge'; badge.textContent='GIF';
+      wrap.appendChild(img); wrap.appendChild(badge); bubble.appendChild(wrap);
+    } else {
+      const img=document.createElement('img'); img.className='chat-img'; img.src=msg.image; img.alt='Gambar';
+      img.addEventListener('click',()=>{ $('imgPreviewSrc').src=msg.image; $('imgPreview').classList.add('show'); });
+      bubble.appendChild(img);
+    }
+    if(msg.text){ const ts=document.createElement('div'); ts.innerHTML=secureText(msg.text); bubble.appendChild(ts); }
+  } else if(msg.text){
+    bubble.innerHTML=secureText(msg.text);
+  }
+
+  const time=document.createElement('div');
+  time.className='msg-time';
+  time.innerHTML=msg.time+(from==='me'?' <span class="read"><i class="fa-solid fa-check-double"></i></span>':'');
+
+  content.appendChild(bubble); content.appendChild(time);
+  row.appendChild(avatar); row.appendChild(content);
+
+  // Context menu
+  row.addEventListener('contextmenu',e=>{ e.preventDefault(); ctxTarget=idx; ctxMenu.style.left=Math.min(e.clientX,innerWidth-160)+'px'; ctxMenu.style.top=Math.min(e.clientY,innerHeight-80)+'px'; ctxMenu.classList.add('show'); });
+  let pt; row.addEventListener('touchstart',e=>{ pt=setTimeout(()=>{ const t=e.touches[0]; ctxTarget=idx; ctxMenu.style.left=Math.min(t.clientX,innerWidth-160)+'px'; ctxMenu.style.top=Math.min(t.clientY,innerHeight-80)+'px'; ctxMenu.classList.add('show'); },500); },{passive:true});
+  row.addEventListener('touchend',()=>clearTimeout(pt));
+  row.addEventListener('touchmove',()=>clearTimeout(pt));
+
+  area.appendChild(row);
+}
+
+function scrollBottom(){ requestAnimationFrame(()=>{ $('chatArea').scrollTop=$('chatArea').scrollHeight; }); }
+
+/* =============================================================
+   KIRIM PESAN
+============================================================= */
+async function sendMessage(text, image, isGif) {
+  if(!text && !image) return;
+  let finalImage = image || '';
+  // Kompres gambar biasa (bukan GIF) sebelum upload
+  if(finalImage && !isGif){
+    try { finalImage = await compressImage(finalImage, 600, 0.6); }
+    catch(e){ /* gagal kompres, pakai asli */ }
+  }
+  const msgData = {
+    side: currentSendSide,
+    text: text || '',
+    image: finalImage,
+    isGif: !!isGif,
+    time: getTime(),
+    ts: firebase.database.ServerValue.TIMESTAMP
+  };
+  roomRef.child('messages').push(msgData);
+  $('msgInput').value=''; $('msgInput').style.height='auto';
+  if(messages.length>1) showTyping();
+}
+
+function showTyping(){ $('typingIndicator').classList.add('show'); setTimeout(()=>$('typingIndicator').classList.remove('show'),1500); }
+
+ $('btnSend').addEventListener('click',()=> sendMessage($('msgInput').value.trim()));
+ $('msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('msgInput').value.trim());} });
+ $('msgInput').addEventListener('input',()=>{ $('msgInput').style.height='auto'; $('msgInput').style.height=Math.min($('msgInput').scrollHeight,100)+'px'; });
+
+ $('switchMe').addEventListener('click',()=>{ currentSendSide=mySide; updateUI(); });
+ $('switchThem').addEventListener('click',()=>{ currentSendSide=mySide==='A'?'B':'A'; updateUI(); });
+
+/* =============================================================
+   UPLOAD GAMBAR
+============================================================= */
+ $('btnImage').addEventListener('click',()=>$('fileChatImg').click());
+ $('fileChatImg').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader(); r.onload=ev=>sendMessage('',ev.target.result,false); r.readAsDataURL(f); e.target.value='';
+});
+
+/* =============================================================
+   GIF PICKER
+============================================================= */
+function buildGifCats(){
+  const c=$('gifCategories'); c.innerHTML='';
+  GIF_CATS.forEach((cat,i)=>{
+    const b=document.createElement('button'); b.className='gif-cat'+(i===0?' active':''); b.textContent=cat.l;
+    b.addEventListener('click',()=>{ c.querySelectorAll('.gif-cat').forEach(x=>x.classList.remove('active')); b.classList.add('active'); gifCurrentQuery=cat.q; $('gifSearch').value=''; loadGifs(cat.q); });
+    c.appendChild(b);
+  });
+}
+
+async function loadGifs(q){
+  const g=$('gifGrid'); g.innerHTML='<div class="gif-status"><div class="spinner"></div><span>Memuat GIF...</span></div>'; gifLoading=true;
+  try {
+    const r=await fetch('https://g.tenor.com/v1/search?q='+encodeURIComponent(q)+'&key=LIVDSRZULELA&limit=21&media_filter=basic',{signal:AbortSignal.timeout(6000)});
+    const j=await r.json();
+    if(j.results&&j.results.length){ g.innerHTML=''; j.results.forEach(item=>{ const m=item.media&&item.media[0]; if(!m)return; const url=m.gif&&m.gif.url; const tiny=m.tinygif&&m.tinygif.url; if(!url)return;
+      const d=document.createElement('div'); d.className='gif-item'; const img=document.createElement('img'); img.src=tiny||url; img.loading='lazy'; img.onerror=()=>{d.style.display='none';};
+      img.addEventListener('click',()=>{ closePickers(); sendMessage('',url,true); }); d.appendChild(img); g.appendChild(d);
+    }); gifLoading=false; return; }
+    throw 0;
+  } catch(e){
+    try {
+      const r2=await fetch('https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q='+encodeURIComponent(q)+'&limit=21&rating=pg',{signal:AbortSignal.timeout(6000)});
+      const j2=await r2.json();
+      if(j2.data&&j2.data.length){ g.innerHTML=''; j2.data.forEach(item=>{ const t=item.images&&item.images.fixed_width_small&&item.images.fixed_width_small.url; const f=item.images&&item.images.original&&item.images.original.url; if(!f)return;
+        const d=document.createElement('div'); d.className='gif-item'; const img=document.createElement('img'); img.src=t||f; img.loading='lazy'; img.onerror=()=>{d.style.display='none';};
+        img.addEventListener('click',()=>{ closePickers(); sendMessage('',f,true); }); d.appendChild(img); g.appendChild(d);
+      }); gifLoading=false; return; }
+      throw 0;
+    } catch(e2){ g.innerHTML='<div class="gif-status"><i class="fa-solid fa-wifi-slash"></i><span>Tidak dapat memuat. Gunakan upload dari perangkat.</span></div>'; }
+  }
+  gifLoading=false;
+}
+
+ $('gifSearch').addEventListener('input',()=>{ clearTimeout(gifSearchTimer); gifSearchTimer=setTimeout(()=>{ const q=$('gifSearch').value.trim(); if(q.length>=2){ $('gifCategories').querySelectorAll('.gif-cat').forEach(b=>b.classList.remove('active')); loadGifs(q); } else if(!q){ gifCurrentQuery=GIF_CATS[0].q; $('gifCategories').querySelectorAll('.gif-cat')[0].classList.add('active'); loadGifs(gifCurrentQuery); } },600); });
+ $('gifSearch').addEventListener('keydown',e=>{ if(e.key==='Enter')e.preventDefault(); });
+ $('gifUploadBtn').addEventListener('click',()=>$('gifFileInput').click());
+ $('gifFileInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ closePickers(); sendMessage('',ev.target.result,true); }; r.readAsDataURL(f); e.target.value=''; });
+
+/* =============================================================
+   EMOJI PICKER
+============================================================= */
+EMOJIS.forEach(em=>{
+  const b=document.createElement('button'); b.className='emoji-item'; b.textContent=em;
+  b.addEventListener('click',()=>{ $('msgInput').value+=em; $('msgInput').focus(); closePickers(); });
+  $('emojiGrid').appendChild(b);
+});
+
+/* =============================================================
+   PICKER MANAGEMENT
+============================================================= */
+function closePickers(){
+  $('emojiPicker').classList.remove('show'); $('gifPicker').classList.remove('show');
+  $('btnEmoji').classList.remove('active-toggle'); $('btnGif').classList.remove('active-toggle');
+}
+ $('btnEmoji').addEventListener('click',e=>{ e.stopPropagation(); const o=$('emojiPicker').classList.contains('show'); closePickers(); if(!o){$('emojiPicker').classList.add('show');$('btnEmoji').classList.add('active-toggle');} });
+ $('btnGif').addEventListener('click',e=>{ e.stopPropagation(); const o=$('gifPicker').classList.contains('show'); closePickers(); if(!o){$('gifPicker').classList.add('show');$('btnGif').classList.add('active-toggle'); if(!$('gifGrid').children.length)loadGifs(gifCurrentQuery);} });
+ $('gifCloseBtn').addEventListener('click',e=>{ e.stopPropagation(); closePickers(); });
+document.addEventListener('click',e=>{
+  if(!$('emojiPicker').contains(e.target)&&!$('btnEmoji').contains(e.target)){$('emojiPicker').classList.remove('show');$('btnEmoji').classList.remove('active-toggle');}
+  if(!$('gifPicker').contains(e.target)&&!$('btnGif').contains(e.target)){$('gifPicker').classList.remove('show');$('btnGif').classList.remove('active-toggle');}
+});
+
+/* =============================================================
+   CONTEXT MENU
+============================================================= */
+ $('ctxCopy').addEventListener('click',()=>{ if(ctxTarget!==null&&messages[ctxTarget]&&messages[ctxTarget].text) navigator.clipboard.writeText(messages[ctxTarget].text).then(()=>showToast('Tersalin')); ctxMenu.classList.remove('show'); });
+ $('ctxDelete').addEventListener('click',()=>{ if(ctxTarget!==null&&messages[ctxTarget]){ roomRef.child('messages/'+messages[ctxTarget]._id).remove(); showToast('Pesan dihapus'); } ctxMenu.classList.remove('show'); });
+document.addEventListener('click',()=>ctxMenu.classList.remove('show'));
+ $('imgPreview').addEventListener('click',()=>$('imgPreview').classList.remove('show'));
+
+/* =============================================================
+   SETTINGS MODAL
+============================================================= */
+ $('btnSettings').addEventListener('click',()=>$('settingsModal').classList.add('show'));
+ $('headerAvatar').addEventListener('click',()=>$('settingsModal').classList.add('show'));
+ $('settingsModal').addEventListener('click',e=>{ if(e.target===$('settingsModal')) $('settingsModal').classList.remove('show'); });
+
+ $('fileMe').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=async ev=>{ let d=ev.target.result; try{d=await compressImage(d,200,0.7);}catch(e){} $('prevMe').src=d; }; r.readAsDataURL(f); });
+ $('fileThem').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=async ev=>{ let d=ev.target.result; try{d=await compressImage(d,200,0.7);}catch(e){} $('prevThem').src=d; }; r.readAsDataURL(f); });
+
+function buildColorSwatches(){
+  ['colorMeRow','colorThemRow'].forEach((rid,ri)=>{
+    const row=$(rid); row.innerHTML='';
+    const cur=ri===0?myProfile().color:themProfile().color;
+    COLORS.forEach(c=>{
+      const s=document.createElement('div'); s.className='color-swatch'+(cur===c?' selected':''); s.style.background=c;
+      s.addEventListener('click',()=>{ row.querySelectorAll('.color-swatch').forEach(x=>x.classList.remove('selected')); s.classList.add('selected');
+        if(ri===0) myProfile().color=c; else themProfile().color=c;
+      });
+      row.appendChild(s);
+    });
+  });
+}
+
+ $('btnSaveSettings').addEventListener('click',()=>{
+  const me=myProfile(), them=themProfile();
+  me.name=$('nameMe').value.trim()||'Kamu';
+  them.name=$('nameThem').value.trim()||'Pacar';
+  me.avatar=$('prevMe').src; them.avatar=$('prevThem').src;
+  // Simpan ke Firebase
+  const aRef=mySide==='A'?'profileA':'profileB';
+  const bRef=mySide==='A'?'profileB':'profileA';
+  roomRef.child(aRef).update(me);
+  roomRef.child(bRef).update(them);
+  updateUI(); renderAllMessages();
+  $('settingsModal').classList.remove('show'); showToast('Tersimpan');
+});
+
+ $('btnClearChat').addEventListener('click',()=>{
+  if(!confirm('Hapus semua pesan?')) return;
+  roomRef.child('messages').remove();
+  $('settingsModal').classList.remove('show'); showToast('Chat dihapus');
+});
+
+ $('btnChangePin').addEventListener('click',()=>{
+  $('settingsModal').classList.remove('show');
+  pinMode='change-old'; pinWrongCount=0;
+  $('lockScreen').classList.remove('hidden');
+  $('appContainer').style.display='none';
+  buildPinKeypad(); updatePinUI(); showPage('Pin');
+});
+
+ $('btnCopyRoom').addEventListener('click',()=>{
+  navigator.clipboard.writeText(roomId).then(()=>showToast('Room ID disalin'));
+});
+
+/* =============================================================
+   CARI AMAN
+============================================================= */
+function toggleStealth(){
+  isStealth=!isStealth;
+  if(isStealth){ $('stealthOverlay').classList.add('active'); $('panicBtn').classList.add('stealth-on'); $('panicIcon').className='fa-solid fa-eye'; document.title='New Tab'; }
+  else { $('stealthOverlay').classList.remove('active'); $('panicBtn').classList.remove('stealth-on'); $('panicIcon').className='fa-solid fa-eye-slash'; document.title='Our Chat'; }
+}
+ $('panicBtn').addEventListener('click',toggleStealth);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('settingsModal').classList.contains('show')) $('settingsModal').classList.remove('show');
+    else if($('imgPreview').classList.contains('show')) $('imgPreview').classList.remove('show');
+    else if($('emojiPicker').classList.contains('show')) $('emojiPicker').classList.remove('show');
+    else if($('gifPicker').classList.contains('show')) $('gifPicker').classList.remove('show');
+    else if(ctxMenu.classList.contains('show')) ctxMenu.classList.remove('show');
+    else if(!$('lockScreen').classList.contains('hidden')) return;
+    else toggleStealth();
+  }
+});
+
+/* =============================================================
+   HEARTS BACKGROUND
+============================================================= */
+(function(){
+  const c=$('heartsContainer'); const hs=['♥','♡','❤','❥'];
+  for(let i=0;i<10;i++){ const h=document.createElement('div'); h.className='floating-heart'; h.textContent=hs[Math.floor(Math.random()*hs.length)]; h.style.left=Math.random()*100+'%'; h.style.fontSize=(10+Math.random()*12)+'px'; h.style.animationDuration=(14+Math.random()*18)+'s'; h.style.animationDelay=(Math.random()*20)+'s'; c.appendChild(h); }
+})();
+
+/* =============================================================
+   INIT
+============================================================= */
+showPage('Room');
+</script>
+</body>
+</html>
