@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>New Tab</title>
+<title>Our Chat</title>
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
@@ -199,19 +199,15 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .ctx-item:hover{background:var(--brd);color:var(--fg)}
 .ctx-item.danger:hover{background:rgba(220,60,60,.15);color:#e05555}
 
-/* Overlay hitam */
 .stealth-overlay{position:fixed;inset:0;z-index:250;background:#000;display:none;cursor:default;user-select:none;-webkit-user-select:none}
 .stealth-overlay.active{display:block;animation:stealthIn .3s ease}
 @keyframes stealthIn{from{opacity:0}to{opacity:1}}
 
-/* Tombol stealth besar — selalu di atas overlay, TIDAK pernah hilang */
 .stealth-fab{position:fixed;top:16px;right:16px;z-index:260;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:22px;transition:all .35s cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent;outline:none}
 .stealth-fab.visible{display:flex}
-/* Saat normal: terlihat seperti tombol header */
 .stealth-fab.on{background:var(--card);color:var(--fgm);border:1px solid var(--brd);box-shadow:0 4px 20px rgba(0,0,0,.4)}
 .stealth-fab.on:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.1)}
 .stealth-fab.on:active{transform:scale(.93)}
-/* Saat stealth aktif: gelap tapi tetap kelihatan & bisa diklik */
 .stealth-fab.off{background:rgba(22,22,22,.92);color:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.04);box-shadow:0 2px 12px rgba(0,0,0,.6)}
 .stealth-fab.off:hover{background:rgba(35,35,35,.95);color:rgba(255,255,255,.2);border-color:rgba(255,255,255,.08);transform:scale(1.08)}
 .stealth-fab.off:active{transform:scale(.93)}
@@ -314,13 +310,17 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
       <button class="modal-btn secondary" id="btnClearChat">Hapus Semua Chat</button>
       <button class="modal-btn primary" id="btnSaveSettings">Simpan</button>
     </div>
+    <!-- TOMBOL LOGOUT BARU -->
+    <div class="modal-field" style="margin-top: 12px; border-top: 1px solid var(--brd); padding-top: 12px;">
+      <button class="pin-change-btn" id="btnLogout" style="color: #e05555; border-color: #e05555;"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+    </div>
   </div>
 </div>
 
 <!-- Stealth: overlay hitam -->
 <div class="stealth-overlay" id="stealthOverlay"></div>
 
-<!-- Tombol stealth: fixed, di ATAS overlay, TIDAK PERNAH hilang -->
+<!-- Tombol stealth -->
 <button class="stealth-fab" id="stealthFab" aria-label="Cari Aman"><i class="fa-solid fa-eye-slash" id="stealthFabIcon"></i></button>
 
 <!-- APP -->
@@ -383,6 +383,7 @@ const COLORS = ['#e07a5f','#d4a373','#e76f51','#f4845f','#bc6c25','#c9ada7','#e5
 const EMOJIS = ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💝','💖','💗','💕','💞','💓','💘','😘','🥰','😍','🤩','😏','🥺','😢','😭','😤','🙄','💀','👻','🫶','👍','👎','👋','🤗','🫂','💋','🌹','🌷','🌸','💐','🍀','⭐','🌙','☀️','🌈','🎂','🍰','🍕','🍜','🧋','☕','🎵','🎶','💤','🎉','🎊','🎁','🥳','🙈','🙉','🙊','🐱','🐶','🦋','✨','🔥','💯','❗','❓','♨️','💫','😌','🫰','🤞','🤙','👌','✌️'];
 const GIF_CATS = [{l:'Love',q:'love couple'},{l:'Peluk',q:'hug anime'},{l:'Cium',q:'kiss cute'},{l:'Sedih',q:'sad crying'},{l:'Senang',q:'happy excited'},{l:'Marah',q:'angry anime'},{l:'Lucu',q:'cute funny animals'},{l:'Kangen',q:'miss you love'},{l:'Selamat',q:'congratulations'},{l:'Tidur',q:'sleeping goodnight'}];
 const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 1 jam idle timeout
 const $ = id => document.getElementById(id);
 
 let roomId = '', mySide = '', roomRef = null, pinMode = '';
@@ -390,6 +391,7 @@ let pinInput = '', pinTemp = '', pinWrongCount = 0;
 let isStealth = false, ctxTarget = null, gifLoading = false;
 let gifCurrentQuery = 'love couple', gifSearchTimer = null;
 let renderedKeys = new Set(), listenersAttached = false, cleanupInterval = null;
+let idleTimer = null;
 let profileA = { name:'Kamu', avatar:'', color:'#e07a5f' };
 let profileB = { name:'Pacar', avatar:'', color:'#52796f' };
 let messages = [], currentSendSide = 'A';
@@ -428,27 +430,57 @@ function compressImage(dataUrl,maxW,q){
 function showToast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
 function getTime(){const n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
 
-/* ===== AUTO CLEANUP 10 HARI ===== */
-async function cleanupOldMessages(){
-  if(!roomRef)return;
-  const cutoff=Date.now()-TEN_DAYS_MS;
-  try{
-    const snap=await roomRef.child('messages').orderByChild('ts').endAt(cutoff).once('value');
-    if(snap.exists()){
-      const updates={};let count=0;
-      snap.forEach(child=>{updates[child.key]=null;count++;});
-      if(count>0){
-        await roomRef.child('messages').update(updates);
-        messages=messages.filter(m=>!updates[m._id]);
-        renderedKeys=renderedKeys.filter(k=>!updates[k]);
-        renderAllMessages();
-      }
+// === IDLE LOGOUT ===
+function resetIdleTimer() {
+  if(!roomId) return;
+  if(idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if($('lockScreen').classList.contains('hidden')) {
+      logoutToLockScreen();
     }
-  }catch(e){}
+  }, IDLE_TIMEOUT_MS);
 }
-function startCleanupTimer(){if(cleanupInterval)clearInterval(cleanupInterval);cleanupInterval=setInterval(cleanupOldMessages,60*60*1000);}
 
-/* ===== LOCK SCREEN ===== */
+function logoutToLockScreen() {
+  if($('lockScreen').classList.contains('hidden')) {
+    // Hapus data session dari localStorage
+    localStorage.removeItem('oc_room');
+    if(roomId) localStorage.removeItem('oc_side_'+roomId);
+    
+    $('lockScreen').classList.remove('hidden');
+    $('appContainer').style.display = 'none';
+    $('stealthFab').classList.remove('visible');
+    if(listenersAttached) {
+      if(roomRef) {
+        roomRef.child('profileA').off();
+        roomRef.child('profileB').off();
+        roomRef.child('messages').off();
+      }
+      listenersAttached = false;
+    }
+    renderedKeys.clear();
+    messages = [];
+    showPage('Room');
+    $('roomIdInput').value = '';
+    $('pinHint').textContent = '';
+    $('roomHint').textContent = '';
+    roomId = '';
+    mySide = '';
+    roomRef = null;
+    if(idleTimer) clearTimeout(idleTimer);
+    idleTimer = null;
+    showToast('Anda telah logout');
+  }
+}
+
+function attachActivityListeners() {
+  const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
+  events.forEach(ev => {
+    document.addEventListener(ev, resetIdleTimer);
+  });
+}
+
+// ===== LOCK SCREEN =====
 function showPage(name){['pageRoom','pagePin','pageSide'].forEach(id=>{$(id).classList.toggle('active',id==='page'+name);});}
 const savedRoom=localStorage.getItem('oc_room');
 if(savedRoom)$('roomIdInput').value=savedRoom;
@@ -540,7 +572,7 @@ function goToSideSelection(){
  $('sideB').addEventListener('click',()=>selectSide('B'));
 function selectSide(side){mySide=side;localStorage.setItem('oc_side_'+roomId,side);attachListeners();unlockApp();}
 
-/* ===== FIREBASE LISTENERS ===== */
+// ===== FIREBASE LISTENERS =====
 function attachListeners(){
   if(listenersAttached)return;listenersAttached=true;
   roomRef.child('profileA').on('value',snap=>{if(snap.exists()){Object.assign(profileA,snap.val());updateUI();}});
@@ -560,9 +592,11 @@ function unlockApp(){
   $('stealthFab').classList.add('visible','on');
   document.title='Our Chat';currentSendSide=mySide;updateUI();renderAllMessages();
   cleanupOldMessages();startCleanupTimer();
+  resetIdleTimer();
+  attachActivityListeners();
 }
 
-/* ===== UI UPDATE ===== */
+// ===== UI UPDATE =====
 function updateUI(){
   const me=myProfile(),them=themProfile();
   $('headerAvatar').src=avB();$('headerName').textContent=them.name;
@@ -604,7 +638,7 @@ function appendSingleMessage(msg,idx){
 }
 function scrollBottom(){requestAnimationFrame(()=>{$('chatArea').scrollTop=$('chatArea').scrollHeight;});}
 
-/* ===== KIRIM PESAN ===== */
+// ===== KIRIM PESAN =====
 async function sendMessage(text,image,isGif){
   if(!text&&!image)return;let finalImage=image||'';
   if(finalImage&&!isGif){try{finalImage=await compressImage(finalImage,600,0.6);}catch(e){}}
@@ -679,12 +713,15 @@ function buildColorSwatches(){
  $('btnChangePin').addEventListener('click',()=>{$('settingsModal').classList.remove('show');pinMode='change-old';pinWrongCount=0;$('lockScreen').classList.remove('hidden');$('appContainer').style.display='none';$('stealthFab').classList.remove('visible');buildPinKeypad();updatePinUI();showPage('Pin');});
  $('btnCopyRoom').addEventListener('click',()=>{navigator.clipboard.writeText(roomId).then(()=>showToast('Room ID disalin'));});
 
-/* ===== CARI AMAN =====
-   Tombol FAB terpisah dari header, posisi fixed pojok kanan atas.
-   z-index: 260 → SELALU di atas overlay hitam (z-index: 250).
-   Tidak pernah hilang — cuma ganti tampilan:
-   - .on  → mode normal (terlihat seperti tombol header)
-   - .off → mode stealth (gelap banget tapi tetap ada & bisa diklik) */
+// === LOGOUT MANUAL ===
+ $('btnLogout').addEventListener('click',()=>{
+  if(confirm('Apakah Anda yakin ingin logout? Semua sesi akan ditutup.')) {
+    logoutToLockScreen();
+  }
+  $('settingsModal').classList.remove('show');
+});
+
+/* ===== CARI AMAN ===== */
 function toggleStealth(){
   const fab=$('stealthFab'), icon=$('stealthFabIcon');
   isStealth=!isStealth;
@@ -700,7 +737,6 @@ function toggleStealth(){
     document.title='Our Chat';
   }
 }
-
  $('stealthFab').addEventListener('click',toggleStealth);
 
 document.addEventListener('keydown',e=>{
@@ -714,13 +750,51 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-/* ===== HEARTS BACKGROUND ===== */
+/* ===== HEARTS BACKGROUND & AUTO CLEANUP ===== */
 (function(){const c=$('heartsContainer');const hs=['♥','♡','❤','❥'];for(let i=0;i<10;i++){const h=document.createElement('div');h.className='floating-heart';h.textContent=hs[Math.floor(Math.random()*hs.length)];h.style.left=Math.random()*100+'%';h.style.fontSize=(10+Math.random()*12)+'px';h.style.animationDuration=(14+Math.random()*18)+'s';h.style.animationDelay=(Math.random()*20)+'s';c.appendChild(h);}})();
-
-showPage('Room');
+async function cleanupOldMessages(){
+  if(!roomRef)return;
+  const cutoff=Date.now()-TEN_DAYS_MS;
+  try{
+    const snap=await roomRef.child('messages').orderByChild('ts').endAt(cutoff).once('value');
+    if(snap.exists()){
+      const updates={};let count=0;
+      snap.forEach(child=>{updates[child.key]=null;count++;});
+      if(count>0){
+        await roomRef.child('messages').update(updates);
+        messages=messages.filter(m=>!updates[m._id]);
+        renderedKeys=renderedKeys.filter(k=>!updates[k]);
+        renderAllMessages();
+      }
+    }
+  }catch(e){}
+}
+function startCleanupTimer(){if(cleanupInterval)clearInterval(cleanupInterval);cleanupInterval=setInterval(cleanupOldMessages,60*60*1000);}
+function attemptAutoLogin() {
+  const savedRoomId = localStorage.getItem('oc_room');
+  const savedSide = savedRoomId ? localStorage.getItem('oc_side_'+savedRoomId) : null;
+  if(savedRoomId && savedSide) {
+    roomId = savedRoomId;
+    roomRef = db.ref('rooms/'+roomId);
+    roomRef.once('value').then(snap => {
+      if(snap.exists()) {
+        mySide = savedSide;
+        attachListeners();
+        unlockApp();
+      } else {
+        localStorage.removeItem('oc_room');
+        localStorage.removeItem('oc_side_'+savedRoomId);
+        showPage('Room');
+      }
+    }).catch(() => {
+      showPage('Room');
+    });
+  } else {
+    showPage('Room');
+  }
+}
+buildGifCats();
+attemptAutoLogin();
 </script>
 </body>
 </html>
-
-
-TOLONG UNTUK BAGIAN TOMBOL INI DI LEBARKAN DAN DI PERBESAR BIAR ENAK KLIK
