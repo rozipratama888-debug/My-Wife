@@ -65,6 +65,8 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .header-status{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:5px}
 .header-status .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulseDot 2s infinite}
 @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.header-anniversary{font-size:10px;color:var(--fgm);margin-top:1px;display:flex;align-items:center;gap:4px}
+.header-anniversary i{color:var(--accent);font-size:9px}
 .header-actions{display:flex;gap:8px}
 .header-btn{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--brd);color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14px}
 .header-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.05)}
@@ -75,9 +77,19 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .switch-btn:not(.active):hover{border-color:var(--accent);color:var(--accent)}
 .switch-avatar{width:20px;height:20px;border-radius:50%;object-fit:cover}
 
-.chat-area{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
+.pinned-bar{display:none;padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--brd);flex-shrink:0;gap:8px;align-items:center;overflow-x:auto}
+.pinned-bar.show{display:flex}
+.pinned-bar::-webkit-scrollbar{height:0}
+.pinned-label{font-size:10px;color:var(--fgm);font-weight:700;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:4px}
+.pinned-label i{color:var(--accent);font-size:11px}
+.pinned-chip{padding:5px 12px;border-radius:20px;background:var(--card);border:1px solid var(--brd);font-size:11px;color:var(--fgm);white-space:nowrap;cursor:pointer;transition:all .2s;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.pinned-chip:hover{border-color:var(--accent);color:var(--fg)}
+
+.chat-area{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;position:relative}
 .chat-area::-webkit-scrollbar{width:4px}
 .chat-area::-webkit-scrollbar-thumb{background:var(--brd);border-radius:4px}
+.chat-wallpaper{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.06;background-size:cover;background-position:center;transition:opacity .3s}
+.chat-area>*{position:relative;z-index:1}
 .date-sep{text-align:center;margin:12px 0 8px;font-size:11px;color:var(--fgm);position:relative}
 .date-sep span{background:var(--bg);padding:0 12px;position:relative;z-index:1}
 .date-sep::before{content:'';position:absolute;left:10%;right:10%;top:50%;height:1px;background:var(--brd)}
@@ -106,6 +118,16 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .gif-wrapper img.chat-img{margin-top:0}
 .secured-link{color:var(--fgm);opacity:.8;font-size:12px;word-break:break-all;display:inline-flex;align-items:center;gap:4px;margin-top:2px}
 .secured-link i{font-size:9px;color:var(--accent);flex-shrink:0}
+.msg-reply-quote{padding:6px 10px;margin-bottom:6px;border-radius:10px;border-left:3px solid var(--accent);background:rgba(0,0,0,.15);font-size:12px;line-height:1.3;cursor:pointer;transition:background .15s}
+.msg-reply-quote:hover{background:rgba(0,0,0,.25)}
+.msg-reply-quote .rq-sender{font-weight:700;font-size:10px;margin-bottom:2px;display:block}
+.msg-row.me .msg-reply-quote .rq-sender{color:var(--bmet);opacity:.8}
+.msg-row.them .msg-reply-quote .rq-sender{color:var(--accent)}
+.msg-reply-quote .rq-text{display:block;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.msg-secret{filter:blur(8px);transition:filter .25s ease;user-select:none;-webkit-user-select:none;cursor:pointer}
+.msg-secret.revealed{filter:blur(0);user-select:auto;-webkit-user-select:auto}
+.msg-secret-label{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;opacity:.6;margin-top:4px;letter-spacing:.3px}
+.msg-secret-label i{font-size:9px}
 
 .typing-indicator{display:none;align-self:flex-start;padding:12px 18px;background:var(--bthem);border:1px solid var(--brd);border-radius:18px;border-bottom-left-radius:6px;gap:5px;align-items:center;animation:msgIn .3s ease;margin-left:4px}
 .typing-indicator.show{display:flex}
@@ -114,23 +136,52 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .typing-dot:nth-child(3){animation-delay:.4s}
 @keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
 
+.reply-bar{display:none;padding:8px 14px;background:var(--bg2);border-top:1px solid var(--brd);align-items:center;gap:10px;animation:popIn .2s ease}
+.reply-bar.show{display:flex}
+.reply-bar-line{width:3px;height:36px;border-radius:2px;background:var(--accent);flex-shrink:0}
+.reply-bar-content{flex:1;min-width:0}
+.reply-bar-sender{font-size:11px;font-weight:700;color:var(--accent)}
+.reply-bar-text{font-size:12px;color:var(--fgm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reply-bar-close{width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--brd);color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;flex-shrink:0}
+.reply-bar-close:hover{color:var(--accent);border-color:var(--accent)}
+
+.paste-preview{display:none;padding:8px 14px;background:var(--bg2);border-top:1px solid var(--brd);align-items:center;gap:10px;animation:popIn .2s ease}
+.paste-preview.show{display:flex}
+.paste-preview img{width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid var(--brd);flex-shrink:0}
+.paste-preview-info{flex:1;min-width:0}
+.paste-preview-label{font-size:11px;font-weight:700;color:var(--accent)}
+.paste-preview-size{font-size:10px;color:var(--fgm)}
+.paste-preview-actions{display:flex;gap:6px;flex-shrink:0}
+.paste-preview-actions button{width:28px;height:28px;border-radius:50%;border:1px solid var(--brd);color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;background:var(--card)}
+.paste-preview-actions button:hover{color:var(--accent);border-color:var(--accent)}
+.paste-preview-actions button.send-paste{background:var(--accent);color:#fff;border-color:var(--accent)}
+.paste-preview-actions button.send-paste:hover{transform:scale(1.1)}
+
 .input-area{padding:10px 14px 14px;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0;position:relative}
 .input-row{display:flex;align-items:flex-end;gap:8px}
 .input-extras{display:flex;gap:2px;flex-shrink:0;padding-bottom:4px}
 .extra-btn{width:34px;height:34px;border-radius:50%;background:transparent;border:none;color:var(--fgm);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
 .extra-btn:hover{color:var(--accent);transform:scale(1.1)}
 .extra-btn.active-toggle{color:var(--accent)}
+.extra-btn.secret-active{color:#e05555}
 .input-wrapper{flex:1;position:relative;background:var(--card);border:1px solid var(--brd);border-radius:24px;transition:border-color .2s,box-shadow .2s}
 .input-wrapper:focus-within{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.input-wrapper.secret-mode{border-color:#e05555;box-shadow:0 0 12px rgba(224,85,85,.3)}
 #msgInput{width:100%;padding:10px 16px;background:transparent;border:none;outline:none;color:var(--fg);font-family:inherit;font-size:14px;resize:none;max-height:100px;line-height:1.4}
 #msgInput::placeholder{color:var(--fgm)}
 .send-btn{width:42px;height:42px;border-radius:50%;background:var(--accent);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s;box-shadow:0 4px 16px var(--glow)}
 .send-btn:hover{transform:scale(1.08);box-shadow:0 6px 24px var(--glow)}
 .send-btn:active{transform:scale(.95)}
 
+.emote-hint{display:flex;gap:6px;padding:4px 14px 0;overflow-x:auto;flex-shrink:0}
+.emote-hint::-webkit-scrollbar{height:0}
+.emote-hint-chip{padding:3px 10px;border-radius:12px;background:var(--card);border:1px solid var(--brd);font-size:10px;color:var(--fgm);white-space:nowrap;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.emote-hint-chip:hover{border-color:var(--accent);color:var(--accent)}
+.emote-hint-chip .eh-code{font-family:monospace;font-weight:700;opacity:.6}
+
 .emoji-picker,.gif-picker{display:none;position:absolute;bottom:60px;left:10px;background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:20;animation:popIn .25s cubic-bezier(.22,1,.36,1)}
 .emoji-picker.show{display:block;width:280px;max-height:220px;overflow-y:auto;padding:10px}
-.gif-picker.show{display:flex;flex-direction:column;right:10px;max-height:340px}
+.gif-picker.show{display:flex;flex-direction:column;right:10px;left:10px;max-height:340px}
 @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
 .emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .emoji-item{width:34px;height:34px;border-radius:8px;border:none;background:transparent;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
@@ -165,8 +216,9 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .modal h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:20px;color:var(--fg)}
 .modal-field{margin-bottom:16px}
 .modal-field label{display:block;font-size:11px;font-weight:600;color:var(--fgm);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
-.modal-field input[type="text"]{width:100%;padding:10px 14px;background:var(--card);border:1px solid var(--brd);border-radius:12px;color:var(--fg);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
-.modal-field input[type="text"]:focus{border-color:var(--accent)}
+.modal-field input[type="text"],.modal-field input[type="date"]{width:100%;padding:10px 14px;background:var(--card);border:1px solid var(--brd);border-radius:12px;color:var(--fg);font-family:inherit;font-size:14px;outline:none;transition:border-color .2s}
+.modal-field input[type="text"]:focus,.modal-field input[type="date"]:focus{border-color:var(--accent)}
+.modal-field input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.7)}
 .avatar-upload{display:flex;align-items:center;gap:14px}
 .avatar-preview{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--card)}
 .upload-label{padding:8px 16px;border-radius:12px;background:var(--card);border:1px dashed var(--brd);color:var(--fgm);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
@@ -187,22 +239,34 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .room-id-display span{font-weight:700;color:var(--fg);letter-spacing:.5px}
 .room-id-display button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px;transition:all .15s}
 .room-id-display button:hover{background:var(--brd)}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood-item{padding:8px 4px;border-radius:10px;border:1.5px solid var(--brd);background:var(--card);cursor:pointer;text-align:center;transition:all .2s;font-family:inherit;color:var(--fg)}
+.mood-item:hover{border-color:var(--accent);transform:scale(1.05)}
+.mood-item.selected{border-color:var(--accent);background:rgba(224,122,95,.15);box-shadow:0 0 10px var(--glow)}
+.mood-item .m-emoji{font-size:22px;display:block;margin-bottom:2px}
+.mood-item .m-label{font-size:9px;color:var(--fgm);font-weight:600}
+.mood-item.selected .m-label{color:var(--accent)}
+.wp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wp-item{aspect-ratio:1;border-radius:12px;border:2px solid var(--brd);cursor:pointer;transition:all .2s;overflow:hidden;position:relative}
+.wp-item:hover{border-color:var(--fgm);transform:scale(1.05)}
+.wp-item.selected{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.wp-item.selected::after{content:'\f00c';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;inset:0;background:rgba(0,0,0,.4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
 
 .img-preview-overlay{display:none;position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.92);align-items:center;justify-content:center;cursor:pointer;padding:20px}
 .img-preview-overlay.show{display:flex}
 .img-preview-overlay img{max-width:95%;max-height:90vh;border-radius:12px;object-fit:contain;animation:popIn .3s ease}
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--card);border:1px solid var(--brd);padding:10px 20px;border-radius:14px;font-size:13px;font-weight:600;color:var(--fg);z-index:600;transition:transform .4s cubic-bezier(.22,1,.36,1);box-shadow:0 8px 32px rgba(0,0,0,.4);white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.ctx-menu{display:none;position:fixed;z-index:90;background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:140px;animation:popIn .15s ease}
+.ctx-menu{display:none;position:fixed;z-index:90;background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px;animation:popIn .15s ease}
 .ctx-menu.show{display:block}
-.ctx-item{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--fgm);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;border:none;background:none;width:100%;font-family:inherit}
+.ctx-item{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;color:var(--fgm);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;border:none;background:none;width:100%;font-family:inherit;text-align:left}
 .ctx-item:hover{background:var(--brd);color:var(--fg)}
 .ctx-item.danger:hover{background:rgba(220,60,60,.15);color:#e05555}
+.ctx-sep{height:1px;background:var(--brd);margin:4px 8px}
 
 .stealth-overlay{position:fixed;inset:0;z-index:250;background:#000;display:none;cursor:default;user-select:none;-webkit-user-select:none}
 .stealth-overlay.active{display:block;animation:stealthIn .3s ease}
 @keyframes stealthIn{from{opacity:0}to{opacity:1}}
-
 .stealth-fab{position:fixed;top:16px;right:16px;z-index:260;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:22px;transition:all .35s cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent;outline:none}
 .stealth-fab.visible{display:flex}
 .stealth-fab.on{background:var(--card);color:var(--fgm);border:1px solid var(--brd);box-shadow:0 4px 20px rgba(0,0,0,.4)}
@@ -211,9 +275,10 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 .stealth-fab.off{background:rgba(22,22,22,.92);color:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.04);box-shadow:0 2px 12px rgba(0,0,0,.6)}
 .stealth-fab.off:hover{background:rgba(35,35,35,.95);color:rgba(255,255,255,.2);border-color:rgba(255,255,255,.08);transform:scale(1.08)}
 .stealth-fab.off:active{transform:scale(.93)}
-
 .spinner{width:20px;height:20px;border:2px solid var(--brd);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.msg-highlight{animation:highlightPulse 1.5s ease}
+@keyframes highlightPulse{0%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 6px var(--glow)}100%{box-shadow:0 0 0 0 transparent}}
 
 @media(max-width:520px){.app{max-width:100%}.msg-row{max-width:90%}.gif-picker{left:6px;right:6px}.lock-card{width:300px;padding:28px 20px 20px}.stealth-fab{width:50px;height:50px;font-size:20px;top:12px;right:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -225,7 +290,6 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 <div class="hearts-container" id="heartsContainer"></div>
 <div class="toast" id="toast"></div>
 
-<!-- LOCK SCREEN -->
 <div class="lock-screen" id="lockScreen">
   <div class="lock-card">
     <div class="lock-page active" id="pageRoom">
@@ -250,97 +314,73 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
       <h2>Pilih Profil Kamu</h2>
       <p class="lock-sub">Kamu yang mana? Pilih sekali saja, nanti diingat.</p>
       <div class="side-options">
-        <button class="side-card" id="sideA">
-          <img class="side-avatar" id="sideAvA" src="" alt="A">
-          <span class="side-name" id="sideNameA">Profil A</span>
-        </button>
-        <button class="side-card" id="sideB">
-          <img class="side-avatar" id="sideAvB" src="" alt="B">
-          <span class="side-name" id="sideNameB">Profil B</span>
-        </button>
+        <button class="side-card" id="sideA"><img class="side-avatar" id="sideAvA" src="" alt="A"><span class="side-name" id="sideNameA">Profil A</span></button>
+        <button class="side-card" id="sideB"><img class="side-avatar" id="sideAvB" src="" alt="B"><span class="side-name" id="sideNameB">Profil B</span></button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Context Menu -->
 <div class="ctx-menu" id="ctxMenu">
+  <button class="ctx-item" id="ctxReply"><i class="fa-solid fa-reply"></i> Balas</button>
+  <button class="ctx-item" id="ctxPin"><i class="fa-solid fa-thumbtack"></i> Sematkan</button>
   <button class="ctx-item" id="ctxCopy"><i class="fa-regular fa-copy"></i> Salin</button>
+  <div class="ctx-sep"></div>
   <button class="ctx-item danger" id="ctxDelete"><i class="fa-regular fa-trash-can"></i> Hapus</button>
 </div>
 <div class="img-preview-overlay" id="imgPreview"><img src="" alt="Preview" id="imgPreviewSrc"></div>
 
-<!-- Settings Modal -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
-    <h3>Pengaturan Profil</h3>
-    <div class="modal-field">
-      <label>Nama Kamu</label>
-      <div class="avatar-upload">
-        <img class="avatar-preview" id="prevMe" src="" alt="Me">
-        <label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileMe"></label>
-      </div>
-      <input type="text" id="nameMe" placeholder="Nama kamu..." style="margin-top:10px">
-    </div>
-    <div class="modal-field">
-      <label>Nama Pacar</label>
-      <div class="avatar-upload">
-        <img class="avatar-preview" id="prevThem" src="" alt="Them">
-        <label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileThem"></label>
-      </div>
-      <input type="text" id="nameThem" placeholder="Nama pacar..." style="margin-top:10px">
-    </div>
-    <div class="modal-field">
-      <label>Warna Chat Kamu</label>
-      <div class="color-row" id="colorMeRow"></div>
-    </div>
-    <div class="modal-field">
-      <label>Warna Chat Pacar</label>
-      <div class="color-row" id="colorThemRow"></div>
-    </div>
-    <div class="modal-field">
-      <label>Room ID</label>
-      <div class="room-id-display"><span id="roomIdDisplay">-</span><button id="btnCopyRoom" title="Salin"><i class="fa-regular fa-copy"></i></button></div>
-    </div>
-    <div class="modal-field">
-      <label>Keamanan</label>
-      <button class="pin-change-btn" id="btnChangePin"><i class="fa-solid fa-key"></i> Ubah Kode Akses</button>
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn secondary" id="btnClearChat">Hapus Semua Chat</button>
-      <button class="modal-btn primary" id="btnSaveSettings">Simpan</button>
-    </div>
-    <!-- TOMBOL LOGOUT BARU -->
-    <div class="modal-field" style="margin-top: 12px; border-top: 1px solid var(--brd); padding-top: 12px;">
-      <button class="pin-change-btn" id="btnLogout" style="color: #e05555; border-color: #e05555;"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
-    </div>
+    <h3>Pengaturan</h3>
+    <div class="modal-field"><label>Nama Kamu</label><div class="avatar-upload"><img class="avatar-preview" id="prevMe" src="" alt="Me"><label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileMe"></label></div><input type="text" id="nameMe" placeholder="Nama kamu..." style="margin-top:10px"></div>
+    <div class="modal-field"><label>Nama Pacar</label><div class="avatar-upload"><img class="avatar-preview" id="prevThem" src="" alt="Them"><label class="upload-label"><i class="fa-solid fa-camera"></i> Ganti Foto<input type="file" accept="image/*" hidden id="fileThem"></label></div><input type="text" id="nameThem" placeholder="Nama pacar..." style="margin-top:10px"></div>
+    <div class="modal-field"><label>Warna Chat Kamu</label><div class="color-row" id="colorMeRow"></div></div>
+    <div class="modal-field"><label>Warna Chat Pacar</label><div class="color-row" id="colorThemRow"></div></div>
+    <div class="modal-field"><label>Tanggal Jadian</label><input type="date" id="anniversaryDate"></div>
+    <div class="modal-field"><label>Mood Kamu</label><div class="mood-grid" id="moodGrid"></div></div>
+    <div class="modal-field"><label>Wallpaper Chat</label><div class="wp-grid" id="wpGrid"></div></div>
+    <div class="modal-field"><label>Room ID</label><div class="room-id-display"><span id="roomIdDisplay">-</span><button id="btnCopyRoom" title="Salin"><i class="fa-regular fa-copy"></i></button></div></div>
+    <div class="modal-field"><label>Keamanan</label><button class="pin-change-btn" id="btnChangePin"><i class="fa-solid fa-key"></i> Ubah Kode Akses</button></div>
+    <div class="modal-actions"><button class="modal-btn secondary" id="btnClearChat">Hapus Chat</button><button class="modal-btn primary" id="btnSaveSettings">Simpan</button></div>
+    <div class="modal-field" style="margin-top:12px;border-top:1px solid var(--brd);padding-top:12px"><button class="pin-change-btn" id="btnLogout" style="color:#e05555;border-color:#e05555"><i class="fa-solid fa-sign-out-alt"></i> Logout</button></div>
   </div>
 </div>
 
-<!-- Stealth: overlay hitam -->
 <div class="stealth-overlay" id="stealthOverlay"></div>
-
-<!-- Tombol stealth -->
 <button class="stealth-fab" id="stealthFab" aria-label="Cari Aman"><i class="fa-solid fa-eye-slash" id="stealthFabIcon"></i></button>
 
-<!-- APP -->
 <div class="app" id="appContainer" style="display:none">
   <header class="chat-header">
     <img class="header-avatar" id="headerAvatar" src="" alt="Avatar" title="Pengaturan">
     <div class="header-info">
       <div class="header-name" id="headerName">Pacar</div>
-      <div class="header-status"><span class="dot"></span> Online</div>
+      <div class="header-status" id="headerStatus"><span class="dot"></span> <span id="headerStatusText">Online</span></div>
+      <div class="header-anniversary" id="headerAnniversary" style="display:none"><i class="fa-solid fa-heart"></i> <span id="anniversaryText"></span></div>
     </div>
-    <div class="header-actions">
-      <button class="header-btn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><i class="fa-solid fa-gear"></i></button>
-    </div>
+    <div class="header-actions"><button class="header-btn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><i class="fa-solid fa-gear"></i></button></div>
   </header>
   <div class="switch-bar">
     <button class="switch-btn active" id="switchMe" aria-label="Chat sebagai kamu"><img class="switch-avatar" id="switchAvMe" src="" alt=""><span id="switchNameMe">Kamu</span></button>
     <button class="switch-btn" id="switchThem" aria-label="Chat sebagai pacar"><img class="switch-avatar" id="switchAvThem" src="" alt=""><span id="switchNameThem">Pacar</span></button>
   </div>
-  <main class="chat-area" id="chatArea"><div class="date-sep"><span>Hari Ini</span></div></main>
+  <div class="pinned-bar" id="pinnedBar"><span class="pinned-label"><i class="fa-solid fa-thumbtack"></i> Semat:</span></div>
+  <main class="chat-area" id="chatArea">
+    <div class="chat-wallpaper" id="chatWallpaper"></div>
+    <div class="date-sep"><span>Hari Ini</span></div>
+  </main>
   <div class="typing-indicator" id="typingIndicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>
+  <div class="reply-bar" id="replyBar">
+    <div class="reply-bar-line"></div>
+    <div class="reply-bar-content"><div class="reply-bar-sender" id="replyBarSender">-</div><div class="reply-bar-text" id="replyBarText">-</div></div>
+    <button class="reply-bar-close" id="replyBarClose" aria-label="Batal balas"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="paste-preview" id="pastePreview">
+    <img id="pastePreviewImg" src="" alt="Preview">
+    <div class="paste-preview-info"><div class="paste-preview-label">Gambar dari clipboard</div><div class="paste-preview-size" id="pastePreviewSize">-</div></div>
+    <div class="paste-preview-actions"><button id="pasteCancelBtn" title="Batalkan"><i class="fa-solid fa-xmark"></i></button><button id="pasteSendBtn" class="send-paste" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button></div>
+  </div>
+  <div class="emote-hint" id="emoteHint"></div>
   <div class="input-area">
     <div class="emoji-picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
     <div class="gif-picker" id="gifPicker">
@@ -354,9 +394,10 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
         <button class="extra-btn" id="btnEmoji" title="Emoji" aria-label="Emoji"><i class="fa-regular fa-face-smile"></i></button>
         <button class="extra-btn" id="btnGif" title="GIF" aria-label="GIF"><i class="fa-solid fa-film"></i></button>
         <button class="extra-btn" id="btnImage" title="Kirim Gambar" aria-label="Kirim gambar"><i class="fa-regular fa-image"></i></button>
+        <button class="extra-btn" id="btnSecret" title="Pesan Rahasia" aria-label="Pesan rahasia"><i class="fa-solid fa-eye-slash"></i></button>
         <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="fileChatImg">
       </div>
-      <div class="input-wrapper"><textarea id="msgInput" rows="1" placeholder="Ketik pesan..." aria-label="Tulis pesan"></textarea></div>
+      <div class="input-wrapper" id="inputWrapper"><textarea id="msgInput" rows="1" placeholder="Ketik pesan..." aria-label="Tulis pesan"></textarea></div>
       <button class="send-btn" id="btnSend" title="Kirim" aria-label="Kirim pesan"><i class="fa-solid fa-paper-plane"></i></button>
     </div>
   </div>
@@ -364,127 +405,124 @@ body{font-family:'Quicksand',sans-serif;background:var(--bg);color:var(--fg);hei
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyDUz5JUyhW5CX38mleMv__POsSD5oOLnmg",
-  authDomain: "tabungan-saya.firebaseapp.com",
-  databaseURL: "https://tabungan-saya-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "tabungan-saya",
-  storageBucket: "tabungan-saya.firebasestorage.app",
-  messagingSenderId: "227780626177",
-  appId: "1:227780626177:web:6096e54cdfbcdf88b73d00",
-  measurementId: "G-18GQVQDEXY"
-};
+const firebaseConfig={apiKey:"AIzaSyDUz5JUyhW5CX38mleMv__POsSD5oOLnmg",authDomain:"tabungan-saya.firebaseapp.com",databaseURL:"https://tabungan-saya-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"tabungan-saya",storageBucket:"tabungan-saya.firebasestorage.app",messagingSenderId:"227780626177",appId:"1:227780626177:web:6096e54cdfbcdf88b73d00",measurementId:"G-18GQVQDEXY"};
 firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+const db=firebase.database();
+const $=id=>document.getElementById(id);
 
-const COLORS = ['#e07a5f','#d4a373','#e76f51','#f4845f','#bc6c25','#c9ada7','#e5989b','#b5838d','#6d6875','#52796f','#355070','#9b2226','#ca6702','#ee9b00','#3a86a7','#2a9d8f'];
-const EMOJIS = ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💝','💖','💗','💕','💞','💓','💘','😘','🥰','😍','🤩','😏','🥺','😢','😭','😤','🙄','💀','👻','🫶','👍','👎','👋','🤗','🫂','💋','🌹','🌷','🌸','💐','🍀','⭐','🌙','☀️','🌈','🎂','🍰','🍕','🍜','🧋','☕','🎵','🎶','💤','🎉','🎊','🎁','🥳','🙈','🙉','🙊','🐱','🐶','🦋','✨','🔥','💯','❗','❓','♨️','💫','😌','🫰','🤞','🤙','👌','✌️'];
-const GIF_CATS = [{l:'Love',q:'love couple'},{l:'Peluk',q:'hug anime'},{l:'Cium',q:'kiss cute'},{l:'Sedih',q:'sad crying'},{l:'Senang',q:'happy excited'},{l:'Marah',q:'angry anime'},{l:'Lucu',q:'cute funny animals'},{l:'Kangen',q:'miss you love'},{l:'Selamat',q:'congratulations'},{l:'Tidur',q:'sleeping goodnight'}];
-const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
-const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 1 jam idle timeout
-const $ = id => document.getElementById(id);
+const COLORS=['#e07a5f','#d4a373','#e76f51','#f4845f','#bc6c25','#c9ada7','#e5989b','#b5838d','#6d6875','#52796f','#355070','#9b2226','#ca6702','#ee9b00','#3a86a7','#2a9d8f'];
+const EMOJIS=['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💝','💖','💗','💕','💞','💓','💘','😘','🥰','😍','🤩','😏','🥺','😢','😭','😤','🙄','💀','👻','🫶','👍','👎','👋','🤗','🫂','💋','🌹','🌷','🌸','💐','🍀','⭐','🌙','☀️','🌈','🎂','🍰','🍕','🍜','🧋','☕','🎵','🎶','💤','🎉','🎊','🎁','🥳','🙈','🙉','🙊','🐱','🐶','🦋','✨','🔥','💯','❗','❓','♨️','💫','😌','🫰','🤞','🤙','👌','✌️'];
+const GIF_CATS=[{l:'Love',q:'love couple'},{l:'Peluk',q:'hug anime'},{l:'Cium',q:'kiss cute'},{l:'Sedih',q:'sad crying'},{l:'Senang',q:'happy excited'},{l:'Marah',q:'angry anime'},{l:'Lucu',q:'cute funny animals'},{l:'Kangen',q:'miss you love'},{l:'Selamat',q:'congratulations'},{l:'Tidur',q:'sleeping goodnight'}];
+const MOODS=[{e:'❤️',l:'Cinta'},{e:'😍',l:'Naksir'},{e:'🥰',l:'Bahagia'},{e:'😊',l:'Senang'},{e:'🥺',l:'Kangen'},{e:'😢',l:'Sedih'},{e:'😤',l:'Kesal'},{e:'😴',l:'Ngantuk'},{e:'🤒',l:'Sakit'},{e:'🔥',l:'Semangat'}];
+const WALLPAPERS=[
+  {id:'none',css:'none'},{id:'hearts',css:'repeating-conic-gradient(rgba(224,122,95,.15) 0% 25%,transparent 0% 50%) 0 0/60px 60px'},
+  {id:'stars',css:'radial-gradient(1px 1px at 20% 30%,rgba(245,235,224,.3),transparent),radial-gradient(1px 1px at 40% 70%,rgba(245,235,224,.2),transparent),radial-gradient(1.5px 1.5px at 60% 20%,rgba(224,122,95,.3),transparent),radial-gradient(1px 1px at 80% 50%,rgba(245,235,224,.25),transparent),radial-gradient(1.5px 1.5px at 10% 80%,rgba(224,122,95,.2),transparent),radial-gradient(1px 1px at 90% 10%,rgba(245,235,224,.3),transparent),radial-gradient(1px 1px at 50% 50%,rgba(245,235,224,.15),transparent),radial-gradient(1.5px 1.5px at 30% 10%,rgba(224,122,95,.25),transparent)'},
+  {id:'waves',css:'repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(224,122,95,.06) 10px,rgba(224,122,95,.06) 20px),repeating-linear-gradient(-45deg,transparent,transparent 10px,rgba(82,121,111,.06) 10px,rgba(82,121,111,.06) 20px)'},
+  {id:'dots',css:'radial-gradient(circle 2px at 20px 20px,rgba(224,122,95,.12) 100%,transparent),radial-gradient(circle 2px at 40px 40px,rgba(224,122,95,.12) 100%,transparent),radial-gradient(circle 2px at 60px 60px,rgba(224,122,95,.12) 100%,transparent),radial-gradient(circle 2px at 80px 80px,rgba(224,122,95,.12) 100%,transparent)'},
+  {id:'diagonal',css:'repeating-linear-gradient(135deg,transparent,transparent 14px,rgba(224,122,95,.05) 14px,rgba(224,122,95,.05) 15px),repeating-linear-gradient(-45deg,transparent,transparent 14px,rgba(224,122,95,.06) 14px,rgba(224,122,95,.06) 15px)'},
+  {id:'gradient1',css:'linear-gradient(135deg,rgba(224,122,95,.08) 0%,transparent 50%,rgba(82,121,111,.08) 100%)'},
+  {id:'diamond',css:'repeating-linear-gradient(45deg,transparent,transparent 14px,rgba(224,122,95,.06) 14px,rgba(224,122,95,.06) 15px),repeating-linear-gradient(-45deg,transparent,transparent 14px,rgba(224,122,95,.06) 14px,rgba(224,122,95,.06) 15px)'}
+];
+const TEN_DAYS_MS=10*24*60*60*1000,IDLE_TIMEOUT_MS=60*60*1000;
 
-let roomId = '', mySide = '', roomRef = null, pinMode = '';
-let pinInput = '', pinTemp = '', pinWrongCount = 0;
-let isStealth = false, ctxTarget = null, gifLoading = false;
-let gifCurrentQuery = 'love couple', gifSearchTimer = null;
-let renderedKeys = new Set(), listenersAttached = false, cleanupInterval = null;
-let idleTimer = null;
-let profileA = { name:'Kamu', avatar:'', color:'#e07a5f' };
-let profileB = { name:'Pacar', avatar:'', color:'#52796f' };
-let messages = [], currentSendSide = 'A';
+const EMOTE_MAP={
+  ':*':'😘',':‑*':'😘','<3':'❤️',
+  ':)':'😊',':-)':'😊','=)':'😊',
+  ':(':'😢',':-(':'😢','=(':'😢',
+  ':D':'😃',':-D':'😃','=D':'😃',
+  ';)':'😏',';-)':'😏',
+  ':P':'😛',':-P':'ɛ',':p':'😛',
+  ':O':'😮',':-O':'😮',':o':'😮',
+  ':|':'😐',':-|':'😐',
+  ':/':'😕',':-/':'😕',
+  ":'(":'😭',':3':'🐱',
+  'xD':'😂','XD':'😂','>_<':'😤','^_^':'😊',
+  'T_T':'😭',';_;':'😭','O_O':'😮','o_o':'😮',
+  ':heart:':'❤️',':love:':'❤️',':cinta:':'❤️',
+  ':kiss:':'😘',':cium:':'😘',':sayang:':'🥰',
+  ':hug:':'🤗',':peluk:':'🤗',
+  ':fire:':'🔥',':api:':'🔥',
+  ':star:':'⭐',':bintang:':'⭐',
+  ':moon:':'🌙',':bulan:':'🌙',
+  ':sun:':'☀️',':matahari:':'☀️',
+  ':rainbow:':'🌈',':pelangi:':'🌈',
+  ':flower:':'🌸',':bunga:':'🌸',
+  ':rose:':'🌹',':mawar:':'🌹',
+  ':gift:':'🎁',':hadiah:':'🎁',
+  ':cake:':'🎂',':kue:':'🎂',
+  ':pizza:':'🍕',':coffee:':'☕',':kopi:':'☕',
+  ':music:':'🎵',':musik:':'🎵',
+  ':sleep:':'💤',':tidur:':'💤',
+  ':happy:':'🥰',':senang:':'😊',':bahagia:':'🥰',
+  ':sad:':'😢',':sedih:':'😢',
+  ':angry:':'😤',':marah:':'😤',
+  ':cry:':'😭',':nangis:':'😭',
+  ':laugh:':'😂',':ketawa:':'😂',
+  ':clap:':'👏',':tepuk:':'👏',
+  ':thumbsup:':'👍',':like:':'👍',
+  ':thumbsdown:':'👎',':dislike:':'👎',
+  ':wave:':'👋',':halo:':'👋',
+  ':ok:':'👌',':peace:':'✌️',':damai:':'✌️',
+  ':pray:':'🤲',':doa:':'🤲',
+  ':muscle:':'💪',':otot:':'💪',
+  ':eyes:':'👀',':mata:':'👀',
+  ':ghost:':'👻',':hantu:':'👻',
+  ':skull:':'💀',':tengkorak:':'💀',
+  ':butterfly:':'🦋',':kupu:':'🦋',
+  ':sparkle:':'✨',':kilau:':'✨',
+  ':100:':'💯',':percent:':'💯',
+  ':hot:':'🔥',':panas:':'🔥',
+  ':cool:':'😎',':keren:':'😎',
+  ':smile:':'😊',':senyum:':'😊',
+  ':cat:':'🐱',':kucing:':'🐱',
+  ':dog:':'🐶',':anjing:':'🐶',
+  ':miss:':'🥺',':kangen:':'🥺',':rindu:':'🥺',
+  ':pacar:':'😘',':beb:':'😘',':baby:':'👶',':bayi:':'👶',
+  ':wow:':'🤩',':serius:':'😐',':thinking:':'🤔',':mikir:':'🤔',
+  ':evil:':'😈',':jahat:':'😈',':clown:':'🤡',':badut:':'🤡',
+  ':vomit:':'🤮',':muntah:':'🤮',':poop:':'💩',':tai:':'💩',
+  ':rain:':'🌧️',':hujan:':'🌧️',':snow:':'❄️',':salju:':'❄️',
+  ':party:':'🎉',':pesta:':'🎉',':balon:':'🎈',':balloon:':'🎈',
+  ':loveu:':'🫶',':cintalu:':'🫶',':iloveu:':'❤️'
+};
+const EMOTE_PATTERNS=Object.keys(EMOTE_MAP).sort((a,b)=>b.length-a.length);
 
-function genAvatar(color, name) {
-  const c = document.createElement('canvas'); c.width=80; c.height=80;
-  const x = c.getContext('2d');
-  x.fillStyle = color; x.beginPath(); x.arc(40,40,40,0,Math.PI*2); x.fill();
-  x.fillStyle='#fff'; x.font='bold 32px Quicksand,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-  x.fillText((name||'?')[0].toUpperCase(),40,42);
-  return c.toDataURL();
-}
-function avA(){ return profileA.avatar || genAvatar(profileA.color, profileA.name); }
-function avB(){ return profileB.avatar || genAvatar(profileB.color, profileB.name); }
-function myProfile(){ return mySide==='A'?profileA:profileB; }
-function themProfile(){ return mySide==='A'?profileB:profileA; }
-function sideFrom(s){ return s===mySide?'me':'them'; }
+function replaceEmotes(text){for(const p of EMOTE_PATTERNS){const esc=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');text=text.replace(new RegExp(esc,'g'),EMOTE_MAP[p]);}return text;}
 
-function secureText(t){
-  let s=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  s=s.replace(/(https?:\/\/[^\s<]+)/g,'<span class="secured-link"><i class="fa-solid fa-lock"></i> $1</span>');
-  return s;
-}
+let roomId='',mySide='',roomRef=null,pinMode='';
+let pinInput='',pinTemp='',pinWrongCount=0;
+let isStealth=false,ctxTarget=null,gifLoading=false;
+let gifCurrentQuery='love couple',gifSearchTimer=null;
+let renderedKeys=new Set(),listenersAttached=false,cleanupInterval=null;
+let idleTimer=null;
+let profileA={name:'Kamu',avatar:'',color:'#e07a5f'};
+let profileB={name:'Pacar',avatar:'',color:'#52796f'};
+let messages=[],currentSendSide='A';
+let replyTo=null,isSecretMode=false;
+let pinnedMessages={},currentMood=null,currentWallpaper='none';
+let clipboardImageData=null;
 
-async function hashPin(pin){
-  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin+'_ocv3'));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-  catch(e){let h=0;for(let i=0;i<pin.length;i++){h=((h<<5)-h)+pin.charCodeAt(i);h=h&h;}return Math.abs(h).toString(16).padStart(8,'0');}
-}
-
-function compressImage(dataUrl,maxW,q){
-  return new Promise((res,rej)=>{
-    const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=dataUrl;
-  });
-}
-
+function genAvatar(c,n){const cv=document.createElement('canvas');cv.width=80;cv.height=80;const x=cv.getContext('2d');x.fillStyle=c;x.beginPath();x.arc(40,40,40,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 32px Quicksand,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText((n||'?')[0].toUpperCase(),40,42);return cv.toDataURL();}
+function avA(){return profileA.avatar||genAvatar(profileA.color,profileA.name);}
+function avB(){return profileB.avatar||genAvatar(profileB.color,profileB.name);}
+function myProfile(){return mySide==='A'?profileA:profileB;}
+function themProfile(){return mySide==='A'?profileB:profileA;}
+function sideFrom(s){return s===mySide?'me':'them';}
+function secureText(t){t=replaceEmotes(t);let s=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');s=s.replace(/(https?:\/\/[^\s<]+)/g,'<span class="secured-link"><i class="fa-solid fa-lock"></i> $1</span>');return s;}
+async function hashPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p+'_ocv3'));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h=h&h;}return Math.abs(h).toString(16).padStart(8,'0');}}
+function compressImage(d,mw,q){return new Promise((r,j)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');let w=img.width,h=img.height;if(w>mw){h=Math.round(h*mw/w);w=mw;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);r(c.toDataURL('image/jpeg',q));};img.onerror=j;img.src=d;});}
 function showToast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
 function getTime(){const n=new Date();return n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');}
+function formatBytes(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
+function calcAnniversary(d){if(!d)return null;const s=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);if(isNaN(s.getTime()))return null;const df=Math.floor((n-s)/(1e3*60*60*24));if(df<0)return null;const y=Math.floor(df/365),rd=df%365;if(y>0)return y+' tahun '+rd+' hari';const m=Math.floor(rd/30),r=rd%30;if(m>0)return m+' bulan '+r+' hari';return df+' hari';}
 
-// === IDLE LOGOUT ===
-function resetIdleTimer() {
-  if(!roomId) return;
-  if(idleTimer) clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => {
-    if($('lockScreen').classList.contains('hidden')) {
-      logoutToLockScreen();
-    }
-  }, IDLE_TIMEOUT_MS);
-}
+function resetIdleTimer(){if(!roomId)return;if(idleTimer)clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if($('lockScreen').classList.contains('hidden'))logoutToLockScreen();},IDLE_TIMEOUT_MS);}
+function logoutToLockScreen(){if($('lockScreen').classList.contains('hidden')){localStorage.removeItem('oc_room');if(roomId)localStorage.removeItem('oc_side_'+roomId);$('lockScreen').classList.remove('hidden');$('appContainer').style.display='none';$('stealthFab').classList.remove('visible');if(listenersAttached&&roomRef){roomRef.child('profileA').off();roomRef.child('profileB').off();roomRef.child('messages').off();roomRef.child('pinned').off();roomRef.child('moodA').off();roomRef.child('moodB').off();roomRef.child('anniversary').off();}listenersAttached=false;renderedKeys.clear();messages=[];showPage('Room');$('roomIdInput').value='';$('pinHint').textContent='';$('roomHint').textContent='';roomId='';mySide='';roomRef=null;if(idleTimer)clearTimeout(idleTimer);idleTimer=null;clipboardImageData=null;dismissPastePreview();showToast('Sesi berakhir');}}
+function attachActivityListeners(){['mousedown','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,resetIdleTimer));}
 
-function logoutToLockScreen() {
-  if($('lockScreen').classList.contains('hidden')) {
-    // Hapus data session dari localStorage
-    localStorage.removeItem('oc_room');
-    if(roomId) localStorage.removeItem('oc_side_'+roomId);
-    
-    $('lockScreen').classList.remove('hidden');
-    $('appContainer').style.display = 'none';
-    $('stealthFab').classList.remove('visible');
-    if(listenersAttached) {
-      if(roomRef) {
-        roomRef.child('profileA').off();
-        roomRef.child('profileB').off();
-        roomRef.child('messages').off();
-      }
-      listenersAttached = false;
-    }
-    renderedKeys.clear();
-    messages = [];
-    showPage('Room');
-    $('roomIdInput').value = '';
-    $('pinHint').textContent = '';
-    $('roomHint').textContent = '';
-    roomId = '';
-    mySide = '';
-    roomRef = null;
-    if(idleTimer) clearTimeout(idleTimer);
-    idleTimer = null;
-    showToast('Anda telah logout');
-  }
-}
-
-function attachActivityListeners() {
-  const events = ['mousedown', 'keydown', 'touchstart', 'scroll'];
-  events.forEach(ev => {
-    document.addEventListener(ev, resetIdleTimer);
-  });
-}
-
-// ===== LOCK SCREEN =====
-function showPage(name){['pageRoom','pagePin','pageSide'].forEach(id=>{$(id).classList.toggle('active',id==='page'+name);});}
-const savedRoom=localStorage.getItem('oc_room');
-if(savedRoom)$('roomIdInput').value=savedRoom;
-
+function showPage(n){['pageRoom','pagePin','pageSide'].forEach(id=>{$(id).classList.toggle('active',id==='page'+n);});}
+const savedRoom=localStorage.getItem('oc_room');if(savedRoom)$('roomIdInput').value=savedRoom;
  $('btnJoinRoom').addEventListener('click',joinRoom);
  $('roomIdInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
 
@@ -492,111 +530,56 @@ async function joinRoom(){
   const rid=$('roomIdInput').value.trim().replace(/\s/g,'-').replace(/[^a-zA-Z0-9\-_]/g,'').toLowerCase();
   if(rid.length<2){$('roomHint').textContent='Room ID minimal 2 karakter';$('roomHint').className='lock-hint error';return;}
   $('roomHint').textContent='';$('btnJoinRoom').disabled=true;$('btnJoinRoom').innerHTML='<div class="spinner"></div> Memeriksa...';
-  try{
-    roomId=rid;roomRef=db.ref('rooms/'+roomId);
-    const snap=await roomRef.once('value');
-    $('btnJoinRoom').disabled=false;$('btnJoinRoom').innerHTML='<i class="fa-solid fa-arrow-right"></i> Masuk';
-    if(snap.exists()){pinMode='verify';pinWrongCount=0;buildPinKeypad();updatePinUI();showPage('Pin');}
-    else{pinMode='create';buildPinKeypad();updatePinUI();showPage('Pin');}
-  }catch(e){$('btnJoinRoom').disabled=false;$('btnJoinRoom').innerHTML='<i class="fa-solid fa-arrow-right"></i> Masuk';$('roomHint').textContent='Gagal terhubung. Cek koneksi.';$('roomHint').className='lock-hint error';}
+  try{roomId=rid;roomRef=db.ref('rooms/'+roomId);const snap=await roomRef.once('value');$('btnJoinRoom').disabled=false;$('btnJoinRoom').innerHTML='<i class="fa-solid fa-arrow-right"></i> Masuk';if(snap.exists()){pinMode='verify';pinWrongCount=0;buildPinKeypad();updatePinUI();showPage('Pin');}else{pinMode='create';buildPinKeypad();updatePinUI();showPage('Pin');}}
+  catch(e){$('btnJoinRoom').disabled=false;$('btnJoinRoom').innerHTML='<i class="fa-solid fa-arrow-right"></i> Masuk';$('roomHint').textContent='Gagal terhubung.';$('roomHint').className='lock-hint error';}
 }
 
-function buildPinKeypad(){
-  const kp=$('pinKeypad');kp.innerHTML='';
-  [1,2,3,4,5,6,7,8,9,'',0,'back'].forEach(k=>{
-    const b=document.createElement('button');b.className='pin-key'+(k===''?' empty':'')+(k==='back'?' backspace':'');
-    if(k==='back')b.innerHTML='<i class="fa-solid fa-delete-left"></i>';else if(k!=='')b.textContent=k;
-    if(k!=='')b.addEventListener('click',()=>handlePinKey(k));kp.appendChild(b);
-  });
-}
-
-function updatePinDots(){
-  const cur=(pinMode==='create-step2'||pinMode==='change-confirm')?pinTemp:pinInput;
-  document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('filled',i<cur.length));
-}
-
-function updatePinUI(){
-  pinInput='';pinTemp='';updatePinDots();
-  const h=$('pinHint');h.textContent='';h.className='lock-hint';
-  switch(pinMode){
-    case'create':$('pinTitle').textContent='Buat Kode Akses';$('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat';$('pinBack').style.display='none';break;
-    case'create-step2':$('pinSubtitle').textContent='Ulangi kode untuk konfirmasi';$('pinBack').style.display='none';break;
-    case'verify':$('pinTitle').textContent='Kode Akses';$('pinSubtitle').textContent='Masukkan kode akses';$('pinBack').style.display='block';break;
-    case'change-old':$('pinTitle').textContent='Ubah Kode Akses';$('pinSubtitle').textContent='Masukkan kode lama';$('pinBack').style.display='block';break;
-    case'change-new':$('pinSubtitle').textContent='Masukkan kode baru (4 digit)';$('pinBack').style.display='block';break;
-    case'change-confirm':$('pinSubtitle').textContent='Konfirmasi kode baru';$('pinBack').style.display='block';break;
-  }
-}
+function buildPinKeypad(){const kp=$('pinKeypad');kp.innerHTML='';[1,2,3,4,5,6,7,8,9,'',0,'back'].forEach(k=>{const b=document.createElement('button');b.className='pin-key'+(k===''?' empty':'')+(k==='back'?' backspace':'');if(k==='back')b.innerHTML='<i class="fa-solid fa-delete-left"></i>';else if(k!=='')b.textContent=k;if(k!=='')b.addEventListener('click',()=>handlePinKey(k));kp.appendChild(b);});}
+function updatePinDots(){const c=(pinMode==='create-step2'||pinMode==='change-confirm')?pinTemp:pinInput;document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('filled',i<c.length));}
+function updatePinUI(){pinInput='';pinTemp='';updatePinDots();const h=$('pinHint');h.textContent='';h.className='lock-hint';switch(pinMode){case'create':$('pinTitle').textContent='Buat Kode Akses';$('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat';$('pinBack').style.display='none';break;case'create-step2':$('pinSubtitle').textContent='Ulangi kode untuk konfirmasi';$('pinBack').style.display='none';break;case'verify':$('pinTitle').textContent='Kode Akses';$('pinSubtitle').textContent='Masukkan kode akses';$('pinBack').style.display='block';break;case'change-old':$('pinTitle').textContent='Ubah Kode Akses';$('pinSubtitle').textContent='Masukkan kode lama';$('pinBack').style.display='block';break;case'change-new':$('pinSubtitle').textContent='Masukkan kode baru (4 digit)';$('pinBack').style.display='block';break;case'change-confirm':$('pinSubtitle').textContent='Konfirmasi kode baru';$('pinBack').style.display='block';break;}}
 
 async function handlePinKey(key){
-  const isConfirm=pinMode==='create-step2'||pinMode==='change-confirm';
-  const h=$('pinHint'),dots=$('pinDots');
-  if(key==='back'){if(isConfirm)pinTemp=pinTemp.slice(0,-1);else pinInput=pinInput.slice(0,-1);updatePinDots();return;}
-  if(isConfirm){if(pinTemp.length>=4)return;pinTemp+=key;}else{if(pinInput.length>=4)return;pinInput+=key;}
-  updatePinDots();
-  const cur=isConfirm?pinTemp:pinInput;
-  if(cur.length!==4)return;
+  const isC=pinMode==='create-step2'||pinMode==='change-confirm';const h=$('pinHint'),dots=$('pinDots');
+  if(key==='back'){if(isC)pinTemp=pinTemp.slice(0,-1);else pinInput=pinInput.slice(0,-1);updatePinDots();return;}
+  if(isC){if(pinTemp.length>=4)return;pinTemp+=key;}else{if(pinInput.length>=4)return;pinInput+=key;}
+  updatePinDots();const cur=isC?pinTemp:pinInput;if(cur.length!==4)return;
   await new Promise(r=>setTimeout(r,150));
   if(pinMode==='create'){pinMode='create-step2';pinTemp='';$('pinSubtitle').textContent='Ulangi kode untuk konfirmasi';updatePinDots();}
-  else if(pinMode==='create-step2'){
-    if(pinInput===pinTemp){const hash=await hashPin(pinInput);try{await roomRef.set({pin:hash,profileA:{name:'Kamu',avatar:'',color:'#e07a5f'},profileB:{name:'Pacar',avatar:'',color:'#52796f'}});localStorage.setItem('oc_room',roomId);goToSideSelection();}catch(e){h.textContent='Gagal membuat room. Cek koneksi.';h.className='lock-hint error';}}
-    else{h.textContent='Kode tidak cocok, ulangi dari awal';h.className='lock-hint error';dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinMode='create';pinInput='';pinTemp='';$('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat';updatePinDots();}
-  }
-  else if(pinMode==='verify'){
-    const hash=await hashPin(pinInput);const snap=await roomRef.child('pin').once('value');
-    if(hash===snap.val()){localStorage.setItem('oc_room',roomId);const savedSide=localStorage.getItem('oc_side_'+roomId);if(savedSide){mySide=savedSide;attachListeners();unlockApp();}else goToSideSelection();}
-    else{pinWrongCount++;if(pinWrongCount>=5)h.innerHTML='<span style="color:var(--accent);cursor:pointer;text-decoration:underline" id="resetLink">Reset room ini?</span>';else{h.textContent='Kode salah ('+pinWrongCount+'/5)';h.className='lock-hint error';}dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinInput='';updatePinDots();const rl=document.getElementById('resetLink');if(rl)rl.addEventListener('click',async()=>{if(confirm('Hapus seluruh data room ini?')){await roomRef.remove();localStorage.removeItem('oc_room');localStorage.removeItem('oc_side_'+roomId);location.reload();}});}
-  }
+  else if(pinMode==='create-step2'){if(pinInput===pinTemp){const hash=await hashPin(pinInput);try{await roomRef.set({pin:hash,profileA:{name:'Kamu',avatar:'',color:'#e07a5f'},profileB:{name:'Pacar',avatar:'',color:'#52796f'}});localStorage.setItem('oc_room',roomId);goToSideSelection();}catch(e){h.textContent='Gagal membuat room.';h.className='lock-hint error';}}else{h.textContent='Kode tidak cocok';h.className='lock-hint error';dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinMode='create';pinInput='';pinTemp='';$('pinSubtitle').textContent='Buat 4 digit angka untuk melindungi chat';updatePinDots();}}
+  else if(pinMode==='verify'){const hash=await hashPin(pinInput);const snap=await roomRef.child('pin').once('value');if(hash===snap.val()){localStorage.setItem('oc_room',roomId);const ss=localStorage.getItem('oc_side_'+roomId);if(ss){mySide=ss;attachListeners();unlockApp();}else goToSideSelection();}else{pinWrongCount++;if(pinWrongCount>=5)h.innerHTML='<span style="color:var(--accent);cursor:pointer;text-decoration:underline" id="resetLink">Reset room ini?</span>';else{h.textContent='Kode salah ('+pinWrongCount+'/5)';h.className='lock-hint error';}dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinInput='';updatePinDots();const rl=document.getElementById('resetLink');if(rl)rl.addEventListener('click',async()=>{if(confirm('Hapus seluruh data room?')){await roomRef.remove();localStorage.removeItem('oc_room');localStorage.removeItem('oc_side_'+roomId);location.reload();}});}}
   else if(pinMode==='change-old'){const hash=await hashPin(pinInput);const snap=await roomRef.child('pin').once('value');if(hash===snap.val()){pinMode='change-new';pinInput='';$('pinSubtitle').textContent='Masukkan kode baru (4 digit)';updatePinDots();}else{h.textContent='Kode lama salah';h.className='lock-hint error';dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinInput='';updatePinDots();}}
   else if(pinMode==='change-new'){pinMode='change-confirm';pinTemp='';$('pinSubtitle').textContent='Konfirmasi kode baru';updatePinDots();}
-  else if(pinMode==='change-confirm'){
-    if(pinInput===pinTemp){const hash=await hashPin(pinInput);await roomRef.child('pin').set(hash);showToast('Kode akses berhasil diubah');unlockApp();}
-    else{h.textContent='Kode tidak cocok, ulangi';h.className='lock-hint error';dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinMode='change-new';pinInput='';pinTemp='';$('pinSubtitle').textContent='Masukkan kode baru (4 digit)';updatePinDots();}
-  }
+  else if(pinMode==='change-confirm'){if(pinInput===pinTemp){const hash=await hashPin(pinInput);await roomRef.child('pin').set(hash);showToast('Kode berhasil diubah');unlockApp();}else{h.textContent='Kode tidak cocok';h.className='lock-hint error';dots.classList.add('shake');setTimeout(()=>dots.classList.remove('shake'),400);pinMode='change-new';pinInput='';pinTemp='';$('pinSubtitle').textContent='Masukkan kode baru (4 digit)';updatePinDots();}}
 }
 
- $('pinBack').addEventListener('click',()=>{
-  if(pinMode==='verify'||pinMode==='create')showPage('Room');
-  else if(pinMode==='change-old')unlockApp();
-  else if(pinMode==='change-new'){pinMode='change-old';updatePinUI();}
-  else if(pinMode==='change-confirm'){pinMode='change-new';updatePinUI();}
-});
-document.addEventListener('keydown',e=>{if(!$('lockScreen').classList.contains('hidden')){if(e.key>='0'&&e.key<='9')handlePinKey(e.key);else if(e.key==='Backspace')handlePinKey('back');}});
+ $('pinBack').addEventListener('click',()=>{if(pinMode==='verify'||pinMode==='create')showPage('Room');else if(pinMode==='change-old')unlockApp();else if(pinMode==='change-new'){pinMode='change-old';updatePinUI();}else if(pinMode==='change-confirm'){pinMode='change-new';updatePinUI();}});
 
-function goToSideSelection(){
-  roomRef.child('profileA').once('value',s=>{if(s.exists())Object.assign(profileA,s.val());});
-  roomRef.child('profileB').once('value',s=>{if(s.exists())Object.assign(profileB,s.val());});
-  setTimeout(()=>{$('sideAvA').src=avA();$('sideNameA').textContent=profileA.name;$('sideAvB').src=avB();$('sideNameB').textContent=profileB.name;showPage('Side');},100);
-}
+function goToSideSelection(){roomRef.child('profileA').once('value',s=>{if(s.exists())Object.assign(profileA,s.val());});roomRef.child('profileB').once('value',s=>{if(s.exists())Object.assign(profileB,s.val());});setTimeout(()=>{$('sideAvA').src=avA();$('sideNameA').textContent=profileA.name;$('sideAvB').src=avB();$('sideNameB').textContent=profileB.name;showPage('Side');},100);}
  $('sideA').addEventListener('click',()=>selectSide('A'));
  $('sideB').addEventListener('click',()=>selectSide('B'));
-function selectSide(side){mySide=side;localStorage.setItem('oc_side_'+roomId,side);attachListeners();unlockApp();}
+function selectSide(s){mySide=s;localStorage.setItem('oc_side_'+roomId,s);attachListeners();unlockApp();}
 
-// ===== FIREBASE LISTENERS =====
 function attachListeners(){
   if(listenersAttached)return;listenersAttached=true;
   roomRef.child('profileA').on('value',snap=>{if(snap.exists()){Object.assign(profileA,snap.val());updateUI();}});
   roomRef.child('profileB').on('value',snap=>{if(snap.exists()){Object.assign(profileB,snap.val());updateUI();}});
-  roomRef.child('messages').orderByKey().on('child_added',snap=>{
-    const key=snap.key;if(renderedKeys.has(key))return;renderedKeys.add(key);
-    const msg=snap.val();msg._id=key;messages.push(msg);appendSingleMessage(msg,messages.length-1);scrollBottom();
-  });
-  roomRef.child('messages').on('child_removed',snap=>{
-    renderedKeys.delete(snap.key);messages=messages.filter(m=>m._id!==snap.key);renderAllMessages();
-  });
+  roomRef.child('messages').orderByKey().on('child_added',snap=>{const key=snap.key;if(renderedKeys.has(key))return;renderedKeys.add(key);const msg=snap.val();msg._id=key;messages.push(msg);appendSingleMessage(msg,messages.length-1);scrollBottom();});
+  roomRef.child('messages').on('child_removed',snap=>{renderedKeys.delete(snap.key);delete pinnedMessages[snap.key];messages=messages.filter(m=>m._id!==snap.key);renderAllMessages();updatePinnedBar();});
+  roomRef.child('pinned').on('value',snap=>{pinnedMessages=snap.val()||{};updatePinnedBar();});
+  roomRef.child('mood'+(mySide==='A'?'A':'B')).on('value',snap=>{currentMood=snap.val()||null;updateUI();});
+  roomRef.child('anniversary').on('value',snap=>{updateAnniversary(snap.val());});
 }
 
 function unlockApp(){
-  $('lockScreen').classList.add('hidden');
-  $('appContainer').style.display='flex';
-  $('stealthFab').classList.add('visible','on');
+  $('lockScreen').classList.add('hidden');$('appContainer').style.display='flex';$('stealthFab').classList.add('visible','on');
   document.title='Our Chat';currentSendSide=mySide;updateUI();renderAllMessages();
-  cleanupOldMessages();startCleanupTimer();
-  resetIdleTimer();
-  attachActivityListeners();
+  cleanupOldMessages();startCleanupTimer();resetIdleTimer();attachActivityListeners();
+  currentWallpaper=localStorage.getItem('oc_wp_'+roomId)||'none';applyWallpaper(currentWallpaper);
+  roomRef.child('anniversary').once('value',s=>updateAnniversary(s.val()));
+  roomRef.child('pinned').once('value',s=>{pinnedMessages=s.val()||{};updatePinnedBar();});
+  roomRef.child('mood'+(mySide==='A'?'A':'B')).once('value',s=>{currentMood=snap.val()||null;});
 }
 
-// ===== UI UPDATE =====
 function updateUI(){
   const me=myProfile(),them=themProfile();
   $('headerAvatar').src=avB();$('headerName').textContent=them.name;
@@ -609,121 +592,133 @@ function updateUI(){
   $('prevMe').src=avA();$('prevThem').src=avB();
   $('nameMe').value=me.name;$('nameThem').value=them.name;
   $('roomIdDisplay').textContent=roomId;buildColorSwatches();
+  let st='Online';if(currentMood&&currentMood.emoji)st=currentMood.emoji+' '+currentMood.label;
+  $('headerStatusText').textContent=st;
+}
+function updateAnniversary(d){const el=$('headerAnniversary'),txt=$('anniversaryText');const r=calcAnniversary(d);if(r){el.style.display='flex';txt.textContent=r+' bersama';}else{el.style.display='none';}$('anniversaryDate').value=d||'';}
+
+function applyWallpaper(id){currentWallpaper=id;const el=$('chatWallpaper');const wp=WALLPAPERS.find(w=>w.id===id);if(wp&&wp.css!=='none'){el.style.background=wp.css;el.style.opacity='.06';}else{el.style.background='none';el.style.opacity='0';}document.querySelectorAll('.wp-item').forEach(i=>i.classList.toggle('selected',i.dataset.wp===id));}
+function buildWallpaperPicker(){const g=$('wpGrid');g.innerHTML='';WALLPAPERS.forEach(wp=>{const i=document.createElement('div');i.className='wp-item'+(currentWallpaper===wp.id?' selected':'');i.dataset.wp=wp.id;i.style.background=wp.css==='none'?'var(--bg)':wp.css;if(wp.css!=='none')i.style.opacity='.5';i.addEventListener('click',()=>{applyWallpaper(wp.id);localStorage.setItem('oc_wp_'+roomId,wp.id);});g.appendChild(i);});}
+
+function buildMoodPicker(){const g=$('moodGrid');g.innerHTML='';MOODS.forEach(m=>{const i=document.createElement('button');i.className='mood-item'+(currentMood&&currentMood.emoji===m.e?' selected':'');i.innerHTML='<span class="m-emoji">'+m.e+'</span><span class="m-label">'+m.l+'</span>';i.addEventListener('click',()=>{const k='mood'+(mySide==='A'?'A':'B');if(currentMood&&currentMood.emoji===m.e){currentMood=null;roomRef.child(k).remove();}else{currentMood={emoji:m.e,label:m.l};roomRef.child(k).set(currentMood);}buildMoodPicker();updateUI();});g.appendChild(i);});}
+
+function updatePinnedBar(){const bar=$('pinnedBar');bar.querySelectorAll('.pinned-chip').forEach(e=>e.remove());const keys=Object.keys(pinnedMessages);if(!keys.length){bar.classList.remove('show');return;}bar.classList.add('show');keys.forEach(k=>{const msg=messages.find(m=>m._id===k);if(!msg)return;const c=document.createElement('div');c.className='pinned-chip';c.textContent=(msg.text||'(Gambar)').substring(0,30);c.addEventListener('click',()=>scrollToMessage(k));bar.appendChild(c);});}
+function scrollToMessage(k){const r=document.querySelector('.msg-row[data-key="'+k+'"]');if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.querySelector('.msg-bubble').classList.add('msg-highlight');setTimeout(()=>r.querySelector('.msg-bubble').classList.remove('msg-highlight'),1500);}}
+
+function buildEmoteHint(){
+  const bar=$('emoteHint');bar.innerHTML='';
+  const hints=[
+    {code:':*',em:'😘'},{code:':)',em:'😊'},{code:':D',em:'😃'},{code:';)',em:'😏'},
+    {code:'<3',em:'❤️'},{code:':heart:',em:'❤️'},{code:':kiss:',em:'😘'},{code:':hug:',em:'🤗'},
+    {code:':kangen:',em:'🥺'},{code:':fire:',em:'🔥'},{code:':loveu:',em:'🫶'},{code:'xD',em:'😂'},
+    {code:':sayang:',em:'🥰'},{code:':cinta:',em:'❤️'},{code:':keren:',em:'😎'},{code:':mikir:',em:'🤔'}
+  ];
+  hints.forEach(h=>{const c=document.createElement('div');c.className='emote-hint-chip';c.innerHTML='<span class="eh-code">'+h.code.replace(/</g,'&lt;')+'</span> '+h.em;c.addEventListener('click',()=>{$('msgInput').value+=h.code;$('msgInput').focus();});bar.appendChild(c);});
 }
 
-/* ===== RENDER PESAN ===== */
-function renderAllMessages(){
-  const area=$('chatArea');area.querySelectorAll('.msg-row').forEach(el=>el.remove());
-  const sep=document.createElement('div');sep.className='date-sep';sep.innerHTML='<span>Hari Ini</span>';area.appendChild(sep);
-  messages.forEach((msg,i)=>appendSingleMessage(msg,i));scrollBottom();
-}
+function dismissPastePreview(){clipboardImageData=null;$('pastePreview').classList.remove('show');$('pastePreviewImg').src='';$('pastePreviewSize').textContent='-';}
+function showPastePreview(d,s){clipboardImageData=d;$('pastePreviewImg').src=d;$('pastePreviewSize').textContent=formatBytes(s);$('pastePreview').classList.add('show');$('msgInput').focus();}
+ $('pasteSendBtn').addEventListener('click',()=>{if(!clipboardImageData)return;sendMessage('',clipboardImageData,false);dismissPastePreview();});
+ $('pasteCancelBtn').addEventListener('click',dismissPastePreview);
+document.addEventListener('paste',function(e){if($('lockScreen').classList.contains('hidden')&&$('settingsModal').classList.contains('show'))return;if($('lockScreen').classList.contains('hidden')){const items=e.clipboardData&&e.clipboardData.items;if(!items)return;for(let i=0;i<items.length;i++){if(items[i].type.indexOf('image')!==-1){e.preventDefault();const f=items[i].getAsFile();if(!f)continue;const r=new FileReader();r.onload=ev=>{showPastePreview(ev.target.result,f.size);showToast('Gambar ditempel dari clipboard');};r.readAsDataURL(f);return;}}}});
+
+function renderAllMessages(){const area=$('chatArea');area.querySelectorAll('.msg-row').forEach(e=>e.remove());const wp=$('chatWallpaper');area.insertBefore(wp,area.firstChild);const sep=document.createElement('div');sep.className='date-sep';sep.innerHTML='<span>Hari Ini</span>';area.appendChild(sep);messages.forEach((m,i)=>appendSingleMessage(m,i));scrollBottom();}
+
 function appendSingleMessage(msg,idx){
-  const area=$('chatArea');const from=sideFrom(msg.side);
+  const area=$('chatArea'),from=sideFrom(msg.side);
   const row=document.createElement('div');row.className='msg-row '+(from==='me'?'me':'them');row.dataset.idx=idx;row.dataset.key=msg._id;
   const avatar=document.createElement('img');avatar.className='msg-avatar';avatar.src=msg.side==='A'?avA():avB();
   const content=document.createElement('div');content.className='msg-content';
-  const senderName=document.createElement('div');senderName.className='msg-sender-name';senderName.textContent=msg.side==='A'?profileA.name:profileB.name;content.appendChild(senderName);
+  const sn=document.createElement('div');sn.className='msg-sender-name';sn.textContent=msg.side==='A'?profileA.name:profileB.name;content.appendChild(sn);
   const bubble=document.createElement('div');bubble.className='msg-bubble';
-  if(msg.image){
-    if(msg.isGif){const wrap=document.createElement('div');wrap.className='gif-wrapper';const img=document.createElement('img');img.className='chat-img';img.src=msg.image;img.alt='GIF';img.addEventListener('click',()=>{$('imgPreviewSrc').src=msg.image;$('imgPreview').classList.add('show');});const badge=document.createElement('span');badge.className='gif-badge';badge.textContent='GIF';wrap.appendChild(img);wrap.appendChild(badge);bubble.appendChild(wrap);}
-    else{const img=document.createElement('img');img.className='chat-img';img.src=msg.image;img.alt='Gambar';img.addEventListener('click',()=>{$('imgPreviewSrc').src=msg.image;$('imgPreview').classList.add('show');});bubble.appendChild(img);}
-    if(msg.text){const ts=document.createElement('div');ts.innerHTML=secureText(msg.text);bubble.appendChild(ts);}
-  }else if(msg.text){bubble.innerHTML=secureText(msg.text);}
-  const time=document.createElement('div');time.className='msg-time';time.innerHTML=msg.time+(from==='me'?' <span class="read"><i class="fa-solid fa-check-double"></i></span>':'');
+  if(msg.replyTo&&msg.replyTo.text){const q=document.createElement('div');q.className='msg-reply-quote';const qs=document.createElement('span');qs.className='rq-sender';qs.textContent=msg.replyTo.senderName;const qt=document.createElement('span');qt.className='rq-text';qt.textContent=msg.replyTo.text;q.appendChild(qs);q.appendChild(qt);q.addEventListener('click',()=>{if(msg.replyTo.msgKey)scrollToMessage(msg.replyTo.msgKey);});bubble.appendChild(q);}
+  if(msg.image){if(msg.isGif){const w=document.createElement('div');w.className='gif-wrapper';const img=document.createElement('img');img.className='chat-img';img.src=msg.image;img.alt='GIF';img.addEventListener('click',()=>{$('imgPreviewSrc').src=msg.image;$('imgPreview').classList.add('show');});const bd=document.createElement('span');bd.className='gif-badge';bd.textContent='GIF';w.appendChild(img);w.appendChild(bd);bubble.appendChild(w);}else{const img=document.createElement('img');img.className='chat-img';img.src=msg.image;img.alt='Gambar';img.addEventListener('click',()=>{$('imgPreviewSrc').src=msg.image;$('imgPreview').classList.add('show');});bubble.appendChild(img);}if(msg.text){const ts=document.createElement('div');if(msg.secret){ts.className='msg-secret';ts.innerHTML=secureText(msg.text);ts.addEventListener('pointerdown',e=>{e.preventDefault();ts.classList.add('revealed');});ts.addEventListener('pointerup',()=>ts.classList.remove('revealed'));ts.addEventListener('pointerleave',()=>ts.classList.remove('revealed'));const lb=document.createElement('div');lb.className='msg-secret-label';lb.innerHTML='<i class="fa-solid fa-eye-slash"></i> Tahan untuk baca';bubble.appendChild(ts);bubble.appendChild(lb);}else{ts.innerHTML=secureText(msg.text);bubble.appendChild(ts);}}}
+  else if(msg.text){if(msg.secret){const ts=document.createElement('div');ts.className='msg-secret';ts.innerHTML=secureText(msg.text);ts.addEventListener('pointerdown',e=>{e.preventDefault();ts.classList.add('revealed');});ts.addEventListener('pointerup',()=>ts.classList.remove('revealed'));ts.addEventListener('pointerleave',()=>ts.classList.remove('revealed'));bubble.appendChild(ts);const lb=document.createElement('div');lb.className='msg-secret-label';lb.innerHTML='<i class="fa-solid fa-eye-slash"></i> Tahan untuk baca';bubble.appendChild(lb);}else{bubble.innerHTML+=secureText(msg.text);}}
+  const time=document.createElement('div');time.className='msg-time';let th=msg.time+(from==='me'?' <span class="read"><i class="fa-solid fa-check-double"></i></span>':'');if(msg.secret)th+=' <i class="fa-solid fa-lock" style="font-size:9px;opacity:.5"></i>';time.innerHTML=th;
   content.appendChild(bubble);content.appendChild(time);row.appendChild(avatar);row.appendChild(content);
-  row.addEventListener('contextmenu',e=>{e.preventDefault();ctxTarget=idx;$('ctxMenu').style.left=Math.min(e.clientX,innerWidth-160)+'px';$('ctxMenu').style.top=Math.min(e.clientY,innerHeight-80)+'px';$('ctxMenu').classList.add('show');});
-  let pt;row.addEventListener('touchstart',e=>{pt=setTimeout(()=>{const t=e.touches[0];ctxTarget=idx;$('ctxMenu').style.left=Math.min(t.clientX,innerWidth-160)+'px';$('ctxMenu').style.top=Math.min(t.clientY,innerHeight-80)+'px';$('ctxMenu').classList.add('show');},500);},{passive:true});
-  row.addEventListener('touchend',()=>clearTimeout(pt));row.addEventListener('touchmove',()=>clearTimeout(pt));
+  row.addEventListener('contextmenu',e=>{e.preventDefault();showCtxMenu(e.clientX,e.clientY,idx);});
+  let pt;row.addEventListener('touchstart',e=>{pt=setTimeout(()=>{const t=e.touches[0];showCtxMenu(t.clientX,t.clientY,idx);},500);},{passive:true});row.addEventListener('touchend',()=>clearTimeout(pt));row.addEventListener('touchmove',()=>clearTimeout(pt));
   area.appendChild(row);
 }
+
+function showCtxMenu(x,y,idx){ctxTarget=idx;$('ctxMenu').style.left=Math.min(x,innerWidth-170)+'px';$('ctxMenu').style.top=Math.min(y,innerHeight-200)+'px';$('ctxMenu').classList.add('show');const msg=messages[idx];if(msg&&pinnedMessages[msg._id])$('ctxPin').innerHTML='<i class="fa-solid fa-thumbtack"></i> Lepas Semat';else $('ctxPin').innerHTML='<i class="fa-solid fa-thumbtack"></i> Sematkan';}
 function scrollBottom(){requestAnimationFrame(()=>{$('chatArea').scrollTop=$('chatArea').scrollHeight;});}
 
-// ===== KIRIM PESAN =====
 async function sendMessage(text,image,isGif){
-  if(!text&&!image)return;let finalImage=image||'';
-  if(finalImage&&!isGif){try{finalImage=await compressImage(finalImage,600,0.6);}catch(e){}}
-  roomRef.child('messages').push({side:currentSendSide,text:text||'',image:finalImage,isGif:!!isGif,time:getTime(),ts:firebase.database.ServerValue.TIMESTAMP});
-  $('msgInput').value='';$('msgInput').style.height='auto';
+  if(!text&&!image)return;text=replaceEmotes(text||'');
+  let fi=image||'';if(fi&&!isGif){try{fi=await compressImage(fi,600,0.6);}catch(e){}}
+  const d={side:currentSendSide,text:text||'',image:fi,isGif:!!isGif,time:getTime(),ts:firebase.database.ServerValue.TIMESTAMP,secret:isSecretMode};
+  if(replyTo)d.replyTo={text:replyTo.text.substring(0,80),senderName:replyTo.senderName,msgKey:replyTo.msgKey};
+  roomRef.child('messages').push(d);$('msgInput').value='';$('msgInput').style.height='auto';cancelReply();toggleSecretMode(false);
   if(messages.length>1)showTyping();
 }
 function showTyping(){$('typingIndicator').classList.add('show');setTimeout(()=>$('typingIndicator').classList.remove('show'),1500);}
+
+ $('msgInput').addEventListener('input',function(){
+  const val=this.value;const pos=this.selectionStart;
+  for(const p of EMOTE_PATTERNS){
+    if(pos>=p.length&&val.substring(pos-p.length,pos)===p){
+      const repl=EMOTE_MAP[p];const newPos=pos-p.length+repl.length;
+      this.value=val.substring(0,pos-p.length)+repl+val.substring(pos);
+      this.selectionStart=this.selectionEnd=newPos;break;
+    }
+  }
+  this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px';
+});
+
  $('btnSend').addEventListener('click',()=>sendMessage($('msgInput').value.trim()));
  $('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage($('msgInput').value.trim());}});
- $('msgInput').addEventListener('input',()=>{$('msgInput').style.height='auto';$('msgInput').style.height=Math.min($('msgInput').scrollHeight,100)+'px';});
  $('switchMe').addEventListener('click',()=>{currentSendSide=mySide;updateUI();});
  $('switchThem').addEventListener('click',()=>{currentSendSide=mySide==='A'?'B':'A';updateUI();});
 
-/* ===== UPLOAD GAMBAR ===== */
+function setReply(idx){const msg=messages[idx];if(!msg)return;replyTo={text:msg.text||'(Gambar)',senderName:(msg.side==='A'?profileA.name:profileB.name),msgKey:msg._id};$('replyBarSender').textContent=replyTo.senderName;$('replyBarText').textContent=replyTo.text;$('replyBar').classList.add('show');$('msgInput').focus();}
+function cancelReply(){replyTo=null;$('replyBar').classList.remove('show');}
+ $('ctxReply').addEventListener('click',()=>{if(ctxTarget!==null)setReply(ctxTarget);$('ctxMenu').classList.remove('show');});
+ $('replyBarClose').addEventListener('click',cancelReply);
+
+function toggleSecretMode(f){if(typeof f==='boolean')isSecretMode=f;else isSecretMode=!isSecretMode;$('btnSecret').classList.toggle('secret-active',isSecretMode);$('inputWrapper').classList.toggle('secret-mode',isSecretMode);if(isSecretMode)$('msgInput').placeholder='Pesan rahasia (akan di-blur)...';else $('msgInput').placeholder='Ketik sebagai '+(currentSendSide===mySide?myProfile().name:themProfile().name)+'...';}
+ $('btnSecret').addEventListener('click',()=>toggleSecretMode());
+
+ $('ctxPin').addEventListener('click',()=>{if(ctxTarget!==null&&messages[ctxTarget]){const msg=messages[ctxTarget],k=msg._id;if(pinnedMessages[k]){delete pinnedMessages[k];showToast('Pesan dilepas semat');}else{if(Object.keys(pinnedMessages).length>=3){showToast('Maks 3 pesan disematkan');$('ctxMenu').classList.remove('show');return;}pinnedMessages[k]=true;showToast('Pesan disematkan');}roomRef.child('pinned').set(pinnedMessages);}$('ctxMenu').classList.remove('show');});
+
  $('btnImage').addEventListener('click',()=>$('fileChatImg').click());
  $('fileChatImg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>sendMessage('',ev.target.result,false);r.readAsDataURL(f);e.target.value='';});
 
-/* ===== GIF PICKER ===== */
-function buildGifCats(){
-  const c=$('gifCategories');c.innerHTML='';
-  GIF_CATS.forEach((cat,i)=>{const b=document.createElement('button');b.className='gif-cat'+(i===0?' active':'');b.textContent=cat.l;b.addEventListener('click',()=>{c.querySelectorAll('.gif-cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');gifCurrentQuery=cat.q;$('gifSearch').value='';loadGifs(cat.q);});c.appendChild(b);});
-}
-async function loadGifs(q){
-  const g=$('gifGrid');g.innerHTML='<div class="gif-status"><div class="spinner"></div><span>Memuat GIF...</span></div>';gifLoading=true;
-  try{const r=await fetch('https://g.tenor.com/v1/search?q='+encodeURIComponent(q)+'&key=LIVDSRZULELA&limit=21&media_filter=basic',{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.results&&j.results.length){g.innerHTML='';j.results.forEach(item=>{const m=item.media&&item.media[0];if(!m)return;const url=m.gif&&m.gif.url;const tiny=m.tinygif&&m.tinygif.url;if(!url)return;const d=document.createElement('div');d.className='gif-item';const img=document.createElement('img');img.src=tiny||url;img.loading='lazy';img.onerror=()=>{d.style.display='none';};img.addEventListener('click',()=>{closePickers();sendMessage('',url,true);});d.appendChild(img);g.appendChild(d);});gifLoading=false;return;}throw 0;}
-  catch(e){try{const r2=await fetch('https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q='+encodeURIComponent(q)+'&limit=21&rating=pg',{signal:AbortSignal.timeout(6000)});const j2=await r2.json();if(j2.data&&j2.data.length){g.innerHTML='';j2.data.forEach(item=>{const t=item.images&&item.images.fixed_width_small&&item.images.fixed_width_small.url;const f=item.images&&item.images.original&&item.images.original.url;if(!f)return;const d=document.createElement('div');d.className='gif-item';const img=document.createElement('img');img.src=t||f;img.loading='lazy';img.onerror=()=>{d.style.display='none';};img.addEventListener('click',()=>{closePickers();sendMessage('',f,true);});d.appendChild(img);g.appendChild(d);});gifLoading=false;return;}throw 0;}catch(e2){g.innerHTML='<div class="gif-status"><i class="fa-solid fa-wifi" style="opacity:.3"></i><span>Tidak dapat memuat. Gunakan upload dari perangkat.</span></div>';}}
-  gifLoading=false;
-}
- $('gifSearch').addEventListener('input',()=>{clearTimeout(gifSearchTimer);gifSearchTimer=setTimeout(()=>{const q=$('gifSearch').value.trim();if(q.length>=2){$('gifCategories').querySelectorAll('.gif-cat').forEach(b=>b.classList.remove('active'));loadGifs(q);}else if(!q){gifCurrentQuery=GIF_CATS[0].q;const cats=$('gifCategories').querySelectorAll('.gif-cat');if(cats.length){cats[0].classList.add('active');}loadGifs(gifCurrentQuery);}},600);});
+function buildGifCats(){const c=$('gifCategories');c.innerHTML='';GIF_CATS.forEach((cat,i)=>{const b=document.createElement('button');b.className='gif-cat'+(i===0?' active':'');b.textContent=cat.l;b.addEventListener('click',()=>{c.querySelectorAll('.gif-cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');gifCurrentQuery=cat.q;$('gifSearch').value='';loadGifs(cat.q);});c.appendChild(b);});}
+async function loadGifs(q){const g=$('gifGrid');g.innerHTML='<div class="gif-status"><div class="spinner"></div><span>Memuat GIF...</span></div>';gifLoading=true;try{const r=await fetch('https://g.tenor.com/v1/search?q='+encodeURIComponent(q)+'&key=LIVDSRZULELA&limit=21&media_filter=basic',{signal:AbortSignal.timeout(6000)});const j=await r.json();if(j.results&&j.results.length){g.innerHTML='';j.results.forEach(item=>{const m=item.media&&item.media[0];if(!m)return;const url=m.gif&&m.gif.url,tiny=m.tinygif&&m.tinygif.url;if(!url)return;const d=document.createElement('div');d.className='gif-item';const img=document.createElement('img');img.src=tiny||url;img.loading='lazy';img.onerror=()=>{d.style.display='none';};img.addEventListener('click',()=>{closePickers();sendMessage('',url,true);});d.appendChild(img);g.appendChild(d);});gifLoading=false;return;}throw 0;}catch(e){try{const r2=await fetch('https://api.giphy.com/v1/gifs/search?api_key=dc6zaTOxFJmzC&q='+encodeURIComponent(q)+'&limit=21&rating=pg',{signal:AbortSignal.timeout(6000)});const j2=await r2.json();if(j2.data&&j2.data.length){g.innerHTML='';j2.data.forEach(item=>{const t=item.images&&item.images.fixed_width_small&&item.images.fixed_width_small.url,f=item.images&&item.images.original&&item.images.original.url;if(!f)return;const d=document.createElement('div');d.className='gif-item';const img=document.createElement('img');img.src=t||f;img.loading='lazy';img.onerror=()=>{d.style.display='none';};img.addEventListener('click',()=>{closePickers();sendMessage('',f,true);});d.appendChild(img);g.appendChild(d);});gifLoading=false;return;}throw 0;}catch(e2){g.innerHTML='<div class="gif-status"><i class="fa-solid fa-wifi" style="opacity:.3"></i><span>Tidak dapat memuat.</span></div>';}}gifLoading=false;}
+ $('gifSearch').addEventListener('input',()=>{clearTimeout(gifSearchTimer);gifSearchTimer=setTimeout(()=>{const q=$('gifSearch').value.trim();if(q.length>=2){$('gifCategories').querySelectorAll('.gif-cat').forEach(b=>b.classList.remove('active'));loadGifs(q);}else if(!q){gifCurrentQuery=GIF_CATS[0].q;const cats=$('gifCategories').querySelectorAll('.gif-cat');if(cats.length)cats[0].classList.add('active');loadGifs(gifCurrentQuery);}},600);});
  $('gifSearch').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault();});
  $('gifUploadBtn').addEventListener('click',()=>$('gifFileInput').click());
  $('gifFileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{closePickers();sendMessage('',ev.target.result,true);};r.readAsDataURL(f);e.target.value='';});
 
-/* ===== EMOJI PICKER ===== */
 EMOJIS.forEach(em=>{const b=document.createElement('button');b.className='emoji-item';b.textContent=em;b.addEventListener('click',()=>{$('msgInput').value+=em;$('msgInput').focus();closePickers();});$('emojiGrid').appendChild(b);});
 
-/* ===== PICKER MANAGEMENT ===== */
 function closePickers(){$('emojiPicker').classList.remove('show');$('gifPicker').classList.remove('show');$('btnEmoji').classList.remove('active-toggle');$('btnGif').classList.remove('active-toggle');}
  $('btnEmoji').addEventListener('click',e=>{e.stopPropagation();const o=$('emojiPicker').classList.contains('show');closePickers();if(!o){$('emojiPicker').classList.add('show');$('btnEmoji').classList.add('active-toggle');}});
- $('btnGif').addEventListener('click',e=>{e.stopPropagation();const o=$('gifPicker').classList.contains('show');closePickers();if(!o){$('gifPicker').classList.add('show');$('btnGif').classList.add('active-toggle');if(!$('gifGrid').children.length)loadGifs(gifCurrentQuery);}});
+ $('btnGif').addEventListener('click',e=>{e.stopPropagation();const o=$('gifPicker').classList.contains('show');closePickers();if(!o){$('gifPicker').classList.add('show');$('btnGif').classList.add('active-toggle');if(!$('gifGrid').children.length||gifLoading)loadGifs(gifCurrentQuery);}});
  $('gifCloseBtn').addEventListener('click',e=>{e.stopPropagation();closePickers();});
-document.addEventListener('click',e=>{
-  if(!$('emojiPicker').contains(e.target)&&!$('btnEmoji').contains(e.target)){$('emojiPicker').classList.remove('show');$('btnEmoji').classList.remove('active-toggle');}
-  if(!$('gifPicker').contains(e.target)&&!$('btnGif').contains(e.target)){$('gifPicker').classList.remove('show');$('btnGif').classList.remove('active-toggle');}
-});
+document.addEventListener('click',e=>{if(!$('emojiPicker').contains(e.target)&&!$('btnEmoji').contains(e.target)){$('emojiPicker').classList.remove('show');$('btnEmoji').classList.remove('active-toggle');}if(!$('gifPicker').contains(e.target)&&!$('btnGif').contains(e.target)){$('gifPicker').classList.remove('show');$('btnGif').classList.remove('active-toggle');}});
 
-/* ===== CONTEXT MENU ===== */
  $('ctxCopy').addEventListener('click',()=>{if(ctxTarget!==null&&messages[ctxTarget]&&messages[ctxTarget].text)navigator.clipboard.writeText(messages[ctxTarget].text).then(()=>showToast('Tersalin'));$('ctxMenu').classList.remove('show');});
  $('ctxDelete').addEventListener('click',()=>{if(ctxTarget!==null&&messages[ctxTarget]){roomRef.child('messages/'+messages[ctxTarget]._id).remove();showToast('Pesan dihapus');}$('ctxMenu').classList.remove('show');});
 document.addEventListener('click',()=>$('ctxMenu').classList.remove('show'));
  $('imgPreview').addEventListener('click',()=>$('imgPreview').classList.remove('show'));
 
-/* ===== SETTINGS MODAL ===== */
- $('btnSettings').addEventListener('click',()=>$('settingsModal').classList.add('show'));
+ $('btnSettings').addEventListener('click',()=>{$('settingsModal').classList.add('show');buildMoodPicker();buildWallpaperPicker();});
  $('headerAvatar').addEventListener('click',()=>$('settingsModal').classList.add('show'));
  $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))$('settingsModal').classList.remove('show');});
  $('fileMe').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async ev=>{let d=ev.target.result;try{d=await compressImage(d,200,0.7);}catch(e){}$('prevMe').src=d;};r.readAsDataURL(f);});
  $('fileThem').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async ev=>{let d=ev.target.result;try{d=await compressImage(d,200,0.7);}catch(e){}$('prevThem').src=d;};r.readAsDataURL(f);});
-function buildColorSwatches(){
-  ['colorMeRow','colorThemRow'].forEach((rid,ri)=>{
-    const row=$(rid);row.innerHTML='';const cur=ri===0?myProfile().color:themProfile().color;
-    COLORS.forEach(c=>{const s=document.createElement('div');s.className='color-swatch'+(cur===c?' selected':'');s.style.background=c;s.addEventListener('click',()=>{row.querySelectorAll('.color-swatch').forEach(x=>x.classList.remove('selected'));s.classList.add('selected');if(ri===0)myProfile().color=c;else themProfile().color=c;});row.appendChild(s);});
-  });
-}
- $('btnSaveSettings').addEventListener('click',()=>{
-  const me=myProfile(),them=themProfile();me.name=$('nameMe').value.trim()||'Kamu';them.name=$('nameThem').value.trim()||'Pacar';me.avatar=$('prevMe').src;them.avatar=$('prevThem').src;
-  const aRef=mySide==='A'?'profileA':'profileB',bRef=mySide==='A'?'profileB':'profileA';
-  roomRef.child(aRef).update(me);roomRef.child(bRef).update(them);updateUI();renderAllMessages();$('settingsModal').classList.remove('show');showToast('Tersimpan');
-});
- $('btnClearChat').addEventListener('click',()=>{if(!confirm('Hapus semua pesan?'))return;roomRef.child('messages').remove();$('settingsModal').classList.remove('show');showToast('Chat dihapus');});
+function buildColorSwatches(){['colorMeRow','colorThemRow'].forEach((rid,ri)=>{const row=$(rid);row.innerHTML='';const cur=ri===0?myProfile().color:themProfile().color;COLORS.forEach(c=>{const s=document.createElement('div');s.className='color-swatch'+(cur===c?' selected':'');s.style.background=c;s.addEventListener('click',()=>{row.querySelectorAll('.color-swatch').forEach(x=>x.classList.remove('selected'));s.classList.add('selected');if(ri===0)myProfile().color=c;else themProfile().color=c;});row.appendChild(s);});});}
+ $('btnSaveSettings').addEventListener('click',()=>{const me=myProfile(),them=themProfile();me.name=$('nameMe').value.trim()||'Kamu';them.name=$('nameThem').value.trim()||'Pacar';me.avatar=$('prevMe').src;them.avatar=$('prevThem').src;roomRef.child(mySide==='A'?'profileA':'profileB').update(me);roomRef.child(mySide==='A'?'profileB':'profileA').update(them);const ad=$('anniversaryDate').value;if(ad)roomRef.child('anniversary').set(ad);else roomRef.child('anniversary').remove();updateUI();renderAllMessages();$('settingsModal').classList.remove('show');showToast('Tersimpan');});
+ $('btnClearChat').addEventListener('click',()=>{if(!confirm('Hapus semua pesan?'))return;roomRef.child('messages').remove();roomRef.child('pinned').remove();$('settingsModal').classList.remove('show');showToast('Chat dihapus');});
  $('btnChangePin').addEventListener('click',()=>{$('settingsModal').classList.remove('show');pinMode='change-old';pinWrongCount=0;$('lockScreen').classList.remove('hidden');$('appContainer').style.display='none';$('stealthFab').classList.remove('visible');buildPinKeypad();updatePinUI();showPage('Pin');});
  $('btnCopyRoom').addEventListener('click',()=>{navigator.clipboard.writeText(roomId).then(()=>showToast('Room ID disalin'));});
+ $('btnLogout').addEventListener('click',()=>{if(confirm('Logout?'))logoutToLockScreen();$('settingsModal').classList.remove('show');});
 
-// === LOGOUT MANUAL ===
- $('btnLogout').addEventListener('click',()=>{
-  if(confirm('Apakah Anda yakin ingin logout? Semua sesi akan ditutup.')) {
-    logoutToLockScreen();
-  }
-  $('settingsModal').classList.remove('show');
-});
-
-/* ===== CARI AMAN ===== */
+/* ===== STEALTH MODE ===== */
 function toggleStealth(){
-  const fab=$('stealthFab'), icon=$('stealthFabIcon');
+  const fab=$('stealthFab'),icon=$('stealthFabIcon');
   isStealth=!isStealth;
   if(isStealth){
     $('stealthOverlay').classList.add('active');
@@ -739,62 +734,55 @@ function toggleStealth(){
 }
  $('stealthFab').addEventListener('click',toggleStealth);
 
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-    if(isStealth){toggleStealth();return;}
-    if($('settingsModal').classList.contains('show'))$('settingsModal').classList.remove('show');
-    else if($('imgPreview').classList.contains('show'))$('imgPreview').classList.remove('show');
-    else if($('emojiPicker').classList.contains('show'))$('emojiPicker').classList.remove('show');
-    else if($('gifPicker').classList.contains('show'))$('gifPicker').classList.remove('show');
-    else if($('ctxMenu').classList.contains('show'))$('ctxMenu').classList.remove('show');
+/* ===== KEYBOARD SHORTCUTS ===== */
+const stealthIgnoreInputs=['msgInput','gifSearch','roomIdInput','nameMe','nameThem','anniversaryDate'];
+
+document.addEventListener('keydown', e => {
+
+  /* --- Tombol ` (backtick) → toggle stealth mode --- */
+  if(e.key === '`' || e.key === '~'){
+    const activeId = document.activeElement ? document.activeElement.id : '';
+    if(stealthIgnoreInputs.includes(activeId)) return;
+    if($('settingsModal').classList.contains('show')) return;
+    if($('emojiPicker').classList.contains('show')) return;
+    if($('gifPicker').classList.contains('show')) return;
+    if($('lockScreen').classList.contains('hidden') === false) return;
+    e.preventDefault();
+    toggleStealth();
+    return;
+  }
+
+  /* --- Escape --- */
+  if(e.key === 'Escape'){
+    if(isStealth){ toggleStealth(); return; }
+    if($('settingsModal').classList.contains('show')) $('settingsModal').classList.remove('show');
+    else if($('imgPreview').classList.contains('show')) $('imgPreview').classList.remove('show');
+    else if($('emojiPicker').classList.contains('show')) $('emojiPicker').classList.remove('show');
+    else if($('gifPicker').classList.contains('show')) $('gifPicker').classList.remove('show');
+    else if($('ctxMenu').classList.contains('show')) $('ctxMenu').classList.remove('show');
+    else if($('replyBar').classList.contains('show')) cancelReply();
+    else if($('pastePreview').classList.contains('show')) dismissPastePreview();
+    return;
+  }
+
+  /* --- PIN input di lock screen --- */
+  if(!$('lockScreen').classList.contains('hidden')){
+    if(e.key >= '0' && e.key <= '9') handlePinKey(e.key);
+    else if(e.key === 'Backspace') handlePinKey('back');
   }
 });
 
-/* ===== HEARTS BACKGROUND & AUTO CLEANUP ===== */
+/* ===== BG HEARTS ===== */
 (function(){const c=$('heartsContainer');const hs=['♥','♡','❤','❥'];for(let i=0;i<10;i++){const h=document.createElement('div');h.className='floating-heart';h.textContent=hs[Math.floor(Math.random()*hs.length)];h.style.left=Math.random()*100+'%';h.style.fontSize=(10+Math.random()*12)+'px';h.style.animationDuration=(14+Math.random()*18)+'s';h.style.animationDelay=(Math.random()*20)+'s';c.appendChild(h);}})();
-async function cleanupOldMessages(){
-  if(!roomRef)return;
-  const cutoff=Date.now()-TEN_DAYS_MS;
-  try{
-    const snap=await roomRef.child('messages').orderByChild('ts').endAt(cutoff).once('value');
-    if(snap.exists()){
-      const updates={};let count=0;
-      snap.forEach(child=>{updates[child.key]=null;count++;});
-      if(count>0){
-        await roomRef.child('messages').update(updates);
-        messages=messages.filter(m=>!updates[m._id]);
-        renderedKeys=renderedKeys.filter(k=>!updates[k]);
-        renderAllMessages();
-      }
-    }
-  }catch(e){}
-}
+
+/* ===== AUTO CLEANUP ===== */
+async function cleanupOldMessages(){if(!roomRef)return;const cut=Date.now()-TEN_DAYS_MS;try{const snap=await roomRef.child('messages').orderByChild('ts').endAt(cut).once('value');if(snap.exists()){const u={};let c=0;snap.forEach(ch=>{u[ch.key]=null;c++;});if(c>0){await roomRef.child('messages').update(u);messages=messages.filter(m=>!u[m._id]);renderedKeys=renderedKeys.filter(k=>!u[k]);renderAllMessages();}}}catch(e){}}
 function startCleanupTimer(){if(cleanupInterval)clearInterval(cleanupInterval);cleanupInterval=setInterval(cleanupOldMessages,60*60*1000);}
-function attemptAutoLogin() {
-  const savedRoomId = localStorage.getItem('oc_room');
-  const savedSide = savedRoomId ? localStorage.getItem('oc_side_'+savedRoomId) : null;
-  if(savedRoomId && savedSide) {
-    roomId = savedRoomId;
-    roomRef = db.ref('rooms/'+roomId);
-    roomRef.once('value').then(snap => {
-      if(snap.exists()) {
-        mySide = savedSide;
-        attachListeners();
-        unlockApp();
-      } else {
-        localStorage.removeItem('oc_room');
-        localStorage.removeItem('oc_side_'+savedRoomId);
-        showPage('Room');
-      }
-    }).catch(() => {
-      showPage('Room');
-    });
-  } else {
-    showPage('Room');
-  }
-}
-buildGifCats();
-attemptAutoLogin();
+
+/* ===== AUTO LOGIN ===== */
+function attemptAutoLogin(){const sr=localStorage.getItem('oc_room'),ss=sr?localStorage.getItem('oc_side_'+sr):null;if(sr&&ss){roomId=sr;roomRef=db.ref('rooms/'+roomId);roomRef.once('value').then(snap=>{if(snap.exists()){mySide=ss;attachListeners();unlockApp();}else{localStorage.removeItem('oc_room');localStorage.removeItem('oc_side_'+sr);showPage('Room');}}).catch(()=>showPage('Room'));}else showPage('Room');}
+
+buildGifCats();buildEmoteHint();attemptAutoLogin();
 </script>
 </body>
 </html>
